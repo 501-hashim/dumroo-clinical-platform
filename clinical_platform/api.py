@@ -1,12 +1,14 @@
 import os
 import secrets
+from pathlib import Path
 from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 from psycopg import Error
@@ -15,6 +17,19 @@ from .db import connect
 from .privacy import release
 
 app = FastAPI(title="Dumroo Clinical Research")
+web = Path(__file__).with_name("web")
+app.mount("/assets", StaticFiles(directory=web), name="assets")
+
+
+@app.get("/", include_in_schema=False)
+def dashboard():
+    return FileResponse(web / "index.html", headers={
+        "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+        "Referrer-Policy": "no-referrer",
+        "Cache-Control": "no-store",
+    })
+
+
 bearer = HTTPBearer(auto_error=False)
 
 

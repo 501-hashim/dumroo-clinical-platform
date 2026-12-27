@@ -82,3 +82,7 @@ The supplied clinical data produced **66 qualifying patients** in PostgreSQL. An
 The run removed 1,249 exact duplicate observations and rejected 70 medication records whose stop preceded their start. It retained 226 coded prescriptions with unverified ingredients. These prescriptions do not participate in ingredient filters. The final supplied-data report identifies the run to use for research. An earlier validation version used a temporary key and a narrower local observation vocabulary.
 
 The [quality report](reports/quality.json), [audit summary](reports/audit.json) and [released research result](reports/research.json) are aggregate exports. Restrict the first two to stewards.
+
+## Research website
+
+With PostgreSQL and Uvicorn running, open http://127.0.0.1:8000/ and enter the RESEARCH_TOKEN value from the local .env. The explorer selects the newest ready coherent version when available. Select a dataset by name and version, edit a criterion and choose Run query. Reset restores the original study. Export result downloads the aggregate result and its filters as JSON. The token, saved cohorts and history live in memory until reload or sign-out. Keep this service on loopback. Multi-user hosting requires individual identities, TLS and controls on overlapping queries.
