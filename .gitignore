@@ -1,0 +1,13 @@
+.env
+.venv/
+.runtime/
+__pycache__/
+.pytest_cache/
+*.csv
+!examples/**/*.csv
+data/
+.pg*/
+*.log
+*.zip
+reports/
+.pg*
