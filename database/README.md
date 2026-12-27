@@ -10,6 +10,7 @@ Start PostgreSQL from the repository root with `docker compose up -d db`. The ro
 Ingestion applies pending migrations in filename order under a transaction lock. Existing databases can be upgraded from the repository root with the virtual environment active.
 
 ```powershell
+$env:PYTHONPATH = "backend;."
 python -c "from clinical_platform.db import connect,migrate; c=connect(); migrate(c); c.close()"
 ```
 
