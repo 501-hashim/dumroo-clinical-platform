@@ -1,0 +1,12 @@
+{
+  "name": "clinical-research-ui",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/chat.jsx --bundle --minify --legal-comments=linked --outfile=public/chat.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

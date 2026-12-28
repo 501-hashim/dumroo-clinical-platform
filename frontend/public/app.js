@@ -129,8 +129,9 @@ function login(){
   }
   const current=datasets.find(d=>d.family==='coherent')||datasets[0]
   $('dataset').value=current.id
+  navigate('chat')
+  mountChat()
   render()
-  run()
  },true)
  $('fields').append(node('p','Use your research access token to query aggregate clinical data.'))
  field('token','Research token','',null,{type:'password',placeholder:'Paste your research token',autocomplete:'off'}).focus()
@@ -158,12 +159,14 @@ function edit(index,title){
 }
 function navigate(view){
  tab=view
- for(const id of ['explore','saved','history'])$(id).classList.toggle('active',view===id)
- $('title').textContent={explore:'Cohort explorer',saved:'Saved cohorts',history:'Query history'}[view]
+ for(const id of ['chat','explore','saved','history'])$(id).classList.toggle('active',view===id)
+ $('title').textContent={chat:'Research chat',explore:'Cohort explorer',saved:'Saved cohorts',history:'Query history'}[view]
  $('workspace').hidden=view!=='explore'
- $('library').hidden=view==='explore'
+ $('library').hidden=view==='explore'||view==='chat'
+ $('chatRoot').hidden=view!=='chat'
  $('notice').hidden=true
- if(view==='explore')return
+ if(view==='explore'&&!result&&!$('run').disabled)run()
+ if(view==='explore'||view==='chat')return
  const list=view==='saved'?saved:history
  $('library').replaceChildren()
  if(!list.length)$('library').append(node('p',view==='saved'?'Save a cohort in Explorer to reuse it during this session.':'Queries you run during this session will appear here.'))
@@ -174,12 +177,11 @@ function navigate(view){
   info.append(node('b',item.name||new Date(item.time).toLocaleString()),node('p',item.label+' · '+describe(item.filters).text))
   const open=node('button','Open in explorer')
   open.onclick=()=>{
-   $('dataset').value=item.dataset
+   if($('dataset').value!==item.dataset){$('dataset').value=item.dataset;mountChat()}
    filters={...item.filters}
    invalidate()
    render()
    navigate('explore')
-   run()
   }
   row.append(info,open)
   if(view==='saved'){
@@ -210,11 +212,11 @@ $('download').onclick=()=>{
 $('account').title='Sign out'
 $('account').setAttribute('aria-label','Sign out')
 $('account').onclick=()=>location.reload()
-$('dataset').onchange=run
+$('dataset').onchange=()=>{invalidate();if(tab==='explore')run();else if(tab==='chat')mountChat()}
 $('run').onclick=run
 $('reset').onclick=()=>{filters={...defaults};render();run()}
 $('close').onclick=()=>$('modal').close()
-for(const id of ['explore','saved','history'])$(id).onclick=()=>navigate(id)
+for(const id of ['chat','explore','saved','history'])$(id).onclick=()=>navigate(id)
 function wave(){
  const canvas=$('wave')
  const w=canvas.clientWidth,h=canvas.clientHeight
