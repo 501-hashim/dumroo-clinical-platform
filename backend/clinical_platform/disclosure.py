@@ -1,11 +1,14 @@
 """Prevent small intersections and differences across released patient sets."""
 
 from collections import defaultdict
+from contextvars import ContextVar
 from uuid import uuid4
 
 from .db import connect
 from .privacy import secret, token
 
+
+BLOCK_REASON = ContextVar("disclosure_block_reason", default=None)
 
 def allowed(dataset, groups):
     """Split prior anonymous partitions only when every resulting cell is safe.
@@ -13,7 +16,9 @@ def allowed(dataset, groups):
     The caller passes internal pseudonyms, never a model's proposed identifiers.
     All groups in one response are assessed together, including denominators.
     """
+    BLOCK_REASON.set(None)
     if not groups or any(len(group) < 10 for group in groups):
+        BLOCK_REASON.set("small_group")
         return False
     key = secret()
     memberships = defaultdict(int)
@@ -38,6 +43,7 @@ def allowed(dataset, groups):
         for member in prior.keys() | memberships.keys():
             cells[prior.get(member), memberships.get(member, 0)].append(member)
         if any(len(cell) < 10 for cell in cells.values()):
+            BLOCK_REASON.set("release_history")
             return False
         # Keep one existing label per old bucket. Only persist splits or new members.
         kept = set()
