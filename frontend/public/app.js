@@ -64,7 +64,7 @@ function invalidate(state='Ready',label='Run query to see results'){
 async function request(path,body){
  const response=await fetch(path,{headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
   method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error'})
- if(!response.ok)throw new Error(({403:'Check your research token and try again.',422:'Check your clinical codes, units and numeric inputs.',404:'This dataset is unavailable.'})[response.status]||'Service unavailable. Check the database and try again.')
+ if(!response.ok)throw new Error(({403:'Please sign in to access this dataset.',422:'Check your clinical codes, units and numeric inputs.',404:'This dataset is unavailable.'})[response.status]||'Service unavailable. Check the database and try again.')
  return response.json()
 }
 function showError(e){
@@ -123,12 +123,12 @@ function login(){
  showSignIn()
 }
 function showSignIn(){
- const signingIn=location.hash==='#sign-in'
+ const signingIn=['#sign-in','#google-error','#auth-success'].includes(location.hash)
  $('signin-page').hidden=!signingIn
  $('folio').hidden=signingIn || !$('studio').hidden
  if(signingIn){
   window.scrollTo(0,0)
-  $('research-token').focus()
+  $('signin-username').focus()
  }
 }
 window.addEventListener('hashchange',showSignIn)
@@ -137,7 +137,20 @@ $('signin-form').onsubmit=async event=>{
  $('signin-submit').disabled=true
  $('signin-error').textContent=''
  try{
-  key=$('research-token').value.trim()
+  const response=await fetch('/auth/login',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({username:$('signin-username').value.trim(),password:$('signin-password').value})
+  })
+  const data=await response.json()
+  if(!response.ok)throw new Error(data.detail || 'Unable to sign in. Please try again.')
+  await openWorkspace()
+ }catch(err){
+  $('signin-error').textContent=err.message
+ }finally{
+  $('signin-submit').disabled=false
+ }
+}
+async function openWorkspace(){
   const datasets=await request('/datasets')
   if(!datasets.length)throw new Error('No processed datasets are available. Ingest a dataset first.')
   $('dataset').replaceChildren()
@@ -146,7 +159,7 @@ $('signin-form').onsubmit=async event=>{
   }
   const current=datasets.find(d=>d.family==='coherent')||datasets[0]
   $('dataset').value=current.id
-  $('research-token').value=''
+  $('signin-password').value=''
   $('signin-page').hidden=true
   $('folio').hidden=true
   $('studio').hidden=false
@@ -155,12 +168,29 @@ $('signin-form').onsubmit=async event=>{
   navigate('chat')
   mountChat()
   render()
- }catch(err){
-  key=''
-  $('signin-error').textContent=err.message
- }finally{
-  $('signin-submit').disabled=false
- }
+}
+$('toggle-password').onclick=()=>{
+ const visible=$('signin-password').type==='password'
+ $('signin-password').type=visible?'text':'password'
+ $('toggle-password').textContent=visible?'Hide':'Show'
+ $('toggle-password').setAttribute('aria-label',visible?'Hide password':'Show password')
+ $('toggle-password').setAttribute('aria-pressed',String(visible))
+}
+$('google-signin').onclick=async()=>{
+ $('signin-error').textContent=''
+ try{
+  const response=await fetch('/auth/providers',{cache:'no-store'})
+  if(!response.ok)throw new Error('Unable to connect. Please try again.')
+  const providers=await response.json()
+  if(!providers.google)throw new Error('Google sign-in requires administrator setup. Please use your username and password.')
+  location.assign('/auth/google')
+ }catch(err){$('signin-error').textContent=err.message}
+}
+if(location.hash==='#google-error'){
+ $('signin-error').textContent='Google sign-in was unsuccessful. Please use an authorized research account or sign in with your username.'
+}
+if(location.hash==='#auth-success'){
+ openWorkspace().catch(err=>{$('signin-error').textContent=err.message;location.hash='sign-in'})
 }
 showSignIn()
 function edit(index,title){
@@ -238,7 +268,14 @@ $('download').onclick=()=>{
 }
 $('account').title='Sign out'
 $('account').setAttribute('aria-label','Sign out')
-$('account').onclick=()=>location.reload()
+$('account').onclick=async()=>{
+ try{
+  const response=await fetch('/auth/logout',{method:'POST'})
+  if(!response.ok)throw new Error('Unable to sign out. Please try again.')
+  location.assign('/#sign-in')
+  location.reload()
+ }catch(err){showError(err)}
+}
 $('dataset').onchange=()=>{invalidate();if(tab==='explore')run();else if(tab==='chat')mountChat()}
 $('run').onclick=run
 $('reset').onclick=()=>{filters={...defaults};render();run()}

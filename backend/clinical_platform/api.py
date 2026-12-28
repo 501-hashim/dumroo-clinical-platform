@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -21,7 +21,10 @@ from .db import connect
 from .privacy import release
 from .disclosure import allowed
 
-app = FastAPI(title="Dumroo Clinical Research")
+from .auth import router as auth_router, authenticated
+
+app = FastAPI(title="Hexa AI Clinical Research")
+app.include_router(auth_router)
 web = Path(__file__).resolve().parents[2] / "frontend" / "public"
 app.mount("/assets", StaticFiles(directory=web), name="assets")
 
@@ -42,7 +45,9 @@ bearer = HTTPBearer(auto_error=False)
 
 
 def gate(variable):
-    def verify(auth: HTTPAuthorizationCredentials = Depends(bearer)):
+    def verify(request: Request, auth: HTTPAuthorizationCredentials = Depends(bearer)):
+        if variable == "RESEARCH_TOKEN" and authenticated(request):
+            return
         expected = os.getenv(variable, "")
         if (
             not expected

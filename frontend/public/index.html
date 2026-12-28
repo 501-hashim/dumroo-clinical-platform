@@ -276,13 +276,16 @@
 <p>Explore patient data with natural language and privacy-protected analytics.</p>
 <div class="signin-note">Grounded in your cleaned clinical dataset.</div></div>
 <div class="signin-card"><h2 id="signin-title">Sign in to Hexa AI</h2>
-<p>Access your clinical research workspace.</p>
+<p>Welcome back. Sign in to your research workspace.</p>
 <form id="signin-form">
-<label for="research-token">Research access token</label>
-<input id="research-token" name="token" type="password" required autocomplete="off" placeholder="Enter your research access token">
-<p class="signin-help">Use the access token provided by your system administrator.</p>
+<label for="signin-username">Username</label>
+<input id="signin-username" name="username" type="text" required autocomplete="username" placeholder="Enter your username" maxlength="254">
+<div class="password-label"><label for="signin-password">Password</label></div>
+<div class="password-input"><input id="signin-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" maxlength="1024"><button type="button" id="toggle-password" aria-label="Show password" aria-pressed="false">Show</button></div>
 <p id="signin-error" role="alert"></p>
-<button id="signin-submit" type="submit">Open workspace <span aria-hidden="true">→</span></button>
+<button id="signin-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+<div class="signin-divider"><span>or</span></div>
+<button type="button" id="google-signin"><span class="google-letter" aria-hidden="true">G</span>Continue with Google</button>
 </form><a class="signin-back" href="#">← Back to home</a>
 <p class="signin-privacy">Patient privacy is protected through aggregate results and small-group suppression.</p>
 </div></div></section><div id="desk"><div hidden="" id="studio"><header><div class="wrap bar">

@@ -38,3 +38,15 @@ body{margin:0;background:#f7f8fc}
 .signin-back{font-size:14px;color:#3355ba;text-decoration:none}
 .signin-privacy{border-top:1px solid #e1e6f2;padding-top:22px;margin-top:26px}
 @media(max-width:760px){.signin-layout{grid-template-columns:1fr;gap:28px;margin:40px auto}.signin-intro h1{margin:16px 0}.signin-note{display:none}.signin-card{padding:28px}.signin-intro p{font-size:16px}}
+#signin-username,#signin-password{box-sizing:border-box;width:100%;padding:15px 18px;border:1px solid #ced7ed;border-radius:12px;font:inherit;background:#fff;color:#192447}
+#signin-username:focus,#signin-password:focus{outline:2px solid #234de8;outline-offset:2px}
+.password-label{margin-top:22px}
+.password-input{position:relative}
+#signin-password{padding-right:70px}
+#toggle-password{position:absolute;right:10px;top:10px;background:transparent;border:0;color:#3355ba;padding:7px;cursor:pointer;font:500 13px "Instrument Sans",sans-serif}
+.signin-divider{display:flex;align-items:center;gap:16px;color:#7c859a;font-size:13px;margin:22px 0}
+.signin-divider::before,.signin-divider::after{content:"";height:1px;background:#dee4f0;flex:1}
+#google-signin{display:flex;justify-content:center;align-items:center;gap:12px;width:100%;padding:14px 18px;border:1px solid #d6ddea;border-radius:30px;background:white;font:600 15px "Instrument Sans",sans-serif;color:#29344c;cursor:pointer;margin-bottom:26px}
+#google-signin:hover{background:#f5f7fc}
+.google-letter{font:bold 21px Arial,sans-serif;color:#4285f4}
+#signin-submit:hover{background:#0639da}
