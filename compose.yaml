@@ -1,11 +1,114 @@
+x-app-environment: &app-environment
+  DATABASE_URL: postgresql://clinical:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/clinical
+  HMAC_KEY: ${HMAC_KEY:?set HMAC_KEY in .env}
+  RESEARCH_TOKEN: ${RESEARCH_TOKEN:-}
+  QUALITY_TOKEN: ${QUALITY_TOKEN:-}
+  RESEARCH_USERNAME: ${RESEARCH_USERNAME:-}
+  RESEARCH_PASSWORD_HASH: ${RESEARCH_PASSWORD_HASH:-}
+  GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+  GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+  GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://127.0.0.1:8000/auth/google/callback}
+  GOOGLE_ALLOWED_EMAILS: ${GOOGLE_ALLOWED_EMAILS:-}
+  OLLAMA_BASE_URL: http://ollama:11434
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
+
 services:
   db:
-    image: postgres:16
+    image: postgres:16-bookworm
+    restart: unless-stopped
     environment:
       POSTGRES_USER: clinical
       POSTGRES_DB: clinical
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
-    ports: ["127.0.0.1:5432:5432"]
-    volumes: ["clinical_data:/var/lib/postgresql/data"]
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - clinical_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clinical -d clinical"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD-SHELL", "OLLAMA_HOST=127.0.0.1:11434 ollama list >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      start_period: 10s
+      retries: 20
+
+  model-pull:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3:4b}
+    entrypoint: ["/bin/sh", "-c"]
+    command: ['ollama show "$$OLLAMA_MODEL" >/dev/null 2>&1 || ollama pull "$$OLLAMA_MODEL"']
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  init:
+    image: dumroo-clinical-platform:local
+    build: .
+    environment: *app-environment
+    volumes:
+      - type: bind
+        source: ${DATA_FOLDER:-./examples/unseen}
+        target: /data/input
+        read_only: true
+        bind:
+          create_host_path: false
+    command:
+      - python
+      - -c
+      - |
+        import os
+        from pathlib import Path
+        from clinical_platform.db import connect, migrate, ingest
+
+        family = os.getenv("DATASET_NAME", "demo")
+        folder = Path("/data/input")
+        with connect() as conn:
+            migrate(conn)
+            exists = conn.execute(
+                "SELECT 1 FROM datasets d JOIN pipeline_runs r ON r.dataset_id=d.id "
+                "WHERE d.family=%s AND r.status='ready' LIMIT 1",
+                (family,),
+            ).fetchone()
+        if exists:
+            print(f"Dataset '{family}' already ready; skipping ingestion.")
+        else:
+            dataset, run, _ = ingest(folder, {}, family)
+            print(f"Ingested dataset '{family}': dataset={dataset} run={run}")
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    image: dumroo-clinical-platform:local
+    build: .
+    restart: unless-stopped
+    environment: *app-environment
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      model-pull:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 10
+
 volumes:
   clinical_data: {}
+  ollama_data: {}

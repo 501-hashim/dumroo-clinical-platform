@@ -106,8 +106,9 @@ def request_json(system, stem, schema, limit):
             {"role": "user", "content": stem + "?"},
         ],
     }
+    ollama_url = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
     req = Request(
-        "http://127.0.0.1:11434/api/chat",
+        f"{ollama_url}/api/chat",
         data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json"},
     )

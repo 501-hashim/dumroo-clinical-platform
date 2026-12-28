@@ -10,7 +10,7 @@
 
 ## Start here
 
-[Backend](backend/) · [Frontend](frontend/) · [Database](database/) · [Tests](tests/) · [Synthetic data](examples/unseen/) · [Privacy design](ARCHITECTURE.md) · [AI usage](AI_USAGE.md)
+[Backend](backend/) · [Frontend](frontend/) · [Database](database/) · [Docker](DOCKER.md) · [Tests](tests/) · [Synthetic data](examples/unseen/) · [Privacy design](ARCHITECTURE.md) · [AI usage](AI_USAGE.md)
 
 The app loads four clinical CSVs, removes identifying information, then answers aggregate questions from the selected cleaned dataset. Local Ollama interprets the request. PostgreSQL calculates the result. A disclosure check screens every research release.
 
