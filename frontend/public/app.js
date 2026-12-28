@@ -119,8 +119,25 @@ function field(name,label,value,options,attrs={}){
  return input
 }
 function login(){
- promptForm('Researcher sign-in','Open workspace',async data=>{
-  key=data.token.trim()
+ location.hash='sign-in'
+ showSignIn()
+}
+function showSignIn(){
+ const signingIn=location.hash==='#sign-in'
+ $('signin-page').hidden=!signingIn
+ $('folio').hidden=signingIn || !$('studio').hidden
+ if(signingIn){
+  window.scrollTo(0,0)
+  $('research-token').focus()
+ }
+}
+window.addEventListener('hashchange',showSignIn)
+$('signin-form').onsubmit=async event=>{
+ event.preventDefault()
+ $('signin-submit').disabled=true
+ $('signin-error').textContent=''
+ try{
+  key=$('research-token').value.trim()
   const datasets=await request('/datasets')
   if(!datasets.length)throw new Error('No processed datasets are available. Ingest a dataset first.')
   $('dataset').replaceChildren()
@@ -129,16 +146,23 @@ function login(){
   }
   const current=datasets.find(d=>d.family==='coherent')||datasets[0]
   $('dataset').value=current.id
+  $('research-token').value=''
+  $('signin-page').hidden=true
   $('folio').hidden=true
   $('studio').hidden=false
+  window.history.replaceState(null,'',location.pathname+location.search)
   window.scrollTo(0,0)
   navigate('chat')
   mountChat()
   render()
- },true)
- $('fields').append(node('p','Use your research access token to query aggregate clinical data.'))
- field('token','Research token','',null,{type:'password',placeholder:'Paste your research token',autocomplete:'off'}).focus()
+ }catch(err){
+  key=''
+  $('signin-error').textContent=err.message
+ }finally{
+  $('signin-submit').disabled=false
+ }
 }
+showSignIn()
 function edit(index,title){
  promptForm('Edit '+title.toLowerCase(),'Apply changes',values=>{
   if(values.min_age!==undefined)values.min_age=Number(values.min_age)

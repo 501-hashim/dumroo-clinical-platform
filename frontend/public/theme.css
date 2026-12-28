@@ -17,3 +17,24 @@ body{margin:0;background:#f7f8fc}
 }
 #desk dialog .brand{color:#183ac2}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#signin-page{min-height:100vh;box-sizing:border-box;padding:36px max(6vw,24px);font-family:"Instrument Sans",sans-serif;color:#192447;background:radial-gradient(ellipse at 8% 5%,#ffedbc,transparent 55%),radial-gradient(ellipse at 90% 80%,#dce5ff,transparent 65%),#f8f9ff}
+.signin-brand{font:700 30px Faustina,serif;color:#1748ef;text-decoration:none}
+.signin-layout{max-width:1120px;margin:90px auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:90px}
+.signin-eyebrow{font:12px "Red Hat Mono",monospace;letter-spacing:2px;color:#3256c1}
+.signin-intro h1{font:500 clamp(36px,4vw,58px)/1.12 Faustina,serif;letter-spacing:-1.5px}
+.signin-intro p{font-size:18px;line-height:1.6;color:#58617b;max-width:370px}
+.signin-note{margin-top:32px;font-size:13px;color:#58617b}
+.signin-card{background:#ffffffdc;border:1px solid #dee4f4;border-radius:28px;padding:40px;box-shadow:0 24px 70px #2449a512}
+.signin-card h2{font:500 32px Faustina,serif;margin:0 0 10px}
+.signin-card>p{color:#67718a;font-size:15px;line-height:1.6}
+#signin-form{margin-top:32px}
+#signin-form label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+#research-token{box-sizing:border-box;width:100%;padding:15px 18px;border:1px solid #ced7ed;border-radius:12px;font:inherit;background:white}
+#research-token:focus{outline:2px solid #234de8;outline-offset:2px}
+.signin-help{font-size:12px;line-height:1.6;color:#67718a}
+#signin-error{color:#a52838;font-size:14px}
+#signin-submit{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 22px;background:#1248ff;border:0;border-radius:30px;color:white;font:600 15px "Instrument Sans",sans-serif;cursor:pointer;margin:24px 0}
+#signin-submit:disabled{opacity:.6;cursor:wait}
+.signin-back{font-size:14px;color:#3355ba;text-decoration:none}
+.signin-privacy{border-top:1px solid #e1e6f2;padding-top:22px;margin-top:26px}
+@media(max-width:760px){.signin-layout{grid-template-columns:1fr;gap:28px;margin:40px auto}.signin-intro h1{margin:16px 0}.signin-note{display:none}.signin-card{padding:28px}.signin-intro p{font-size:16px}}

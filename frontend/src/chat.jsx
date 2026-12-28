@@ -56,7 +56,7 @@ function Chat({ask,label}){
     <div className="examples">{examples.map(([title,q,path])=><button key={title} onClick={()=>send(q)}><b><Icon path={path}/>{title}</b>{q}</button>)}</div>
    </div>}
    {messages.map((m,i)=><article key={i} className={m.user?'mine':'reply'}>
-    <b>{m.user?'You':'Dumroo'}</b><p>{m.answer}</p>
+    <b>{m.user?'You':'Hexa AI'}</b><p>{m.answer}</p>
     {m.interpreted&&<small className="interpretation">Understood as · {m.interpreted}</small>}
     {m.proposal&&<div className="proposal">
 
