@@ -19,7 +19,7 @@ from .ollama_chat import translate, TRACE
 from . import planner
 from .db import connect
 from .privacy import release
-from .disclosure import allowed
+from .disclosure import allowed, BLOCK_REASON
 
 from .auth import router as auth_router, authenticated
 
@@ -185,13 +185,40 @@ def report(dataset: UUID):
 def chat(dataset: UUID, body: Question):
     evidence = {}
     handle = TRACE.set(evidence)
+    privacy_handle = BLOCK_REASON.set(None)
     try:
         reply = research_chat(dataset, body)
+        if reply.get("kind") == "suppressed":
+            reason = BLOCK_REASON.get() or "small_group"
+            reply = {**reply, "privacy_reason": reason}
+            if reason == "release_history":
+                reply["answer"] = (
+                    "Earlier released answers prevent sharing this exact result safely. "
+                    "Try a broader cohort or review the same question using an earlier data import."
+                )
+                with connect() as conn:
+                    conn.execute("SET TRANSACTION READ ONLY")
+                    earlier = conn.execute("""
+                        SELECT previous.id FROM datasets current
+                        JOIN datasets previous ON previous.family=current.family
+                        JOIN pipeline_runs run ON run.dataset_id=previous.id
+                        WHERE current.id=%s AND previous.version<current.version
+                        AND run.status='ready'
+                        ORDER BY previous.version DESC LIMIT 1
+                    """, (dataset,)).fetchone()
+                if earlier:
+                    reply["alternate_dataset"] = str(earlier[0])
+            else:
+                reply["answer"] = (
+                    "This result includes a protected group. Broaden the filters or combine "
+                    "categories so every group and comparison meets the privacy requirement."
+                )
         if evidence:
             return {**reply, "inference": evidence}
         return reply
     finally:
         TRACE.reset(handle)
+        BLOCK_REASON.reset(privacy_handle)
 
 
 def research_chat(dataset, body):

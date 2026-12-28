@@ -26,6 +26,7 @@ function Chat({ask,label}){
  async function send(input,runId=null){
   if(busy||!input.trim())return
   let prompt=input.trim()
+  const originalQuestion=runId?messages.find(message=>message.plan_id===runId)?.originalQuestion || prompt:prompt
   const follow=prompt.match(/^what about (above|below|at least|at most|over|under) (\d+(?:\.\d+)?%?)\??$/i)
   if(follow && previous && /(above|below|at least|at most|over|under) [0-9.]+%?\??$/i.test(previous)){
    prompt=previous.replace(/(above|below|at least|at most|over|under) \d+(?:\.\d+)?%?\??$/i,follow[1]+' '+follow[2]+'?')
@@ -41,7 +42,7 @@ function Chat({ask,label}){
    const reply=await ask(prompt,extra)
    if(reply.context_id)context.current=reply.context_id
    if(['result','suppressed'].includes(reply.kind))setPrevious(runId ? "" : prompt)
-   setMessages(items=>[...items,reply])
+   setMessages(items=>[...items,{...reply,originalQuestion}])
   }catch(error){
    setMessages(items=>[...items,{answer:error.message}])
   }finally{setBusy(false);box.current.focus()}
@@ -71,7 +72,16 @@ function Chat({ask,label}){
      <button disabled={busy} onClick={()=>send('What about 2019?')}>What about 2019?</button>
     </div>}
     {m.method&&<small>{m.method}</small>}
-    {m.kind==='suppressed'&&<small>Suppression applies even when some overlapping groups are large. It never confirms that there are zero matches.</small>}
+    {m.alternate_dataset&&<div className="followups">
+     <button disabled={busy} onClick={()=>{
+      const select=document.getElementById('dataset')
+      if(![...select.options].some(option=>option.value===m.alternate_dataset))return
+      window.draftQuery=m.originalQuestion
+      select.value=m.alternate_dataset
+      select.dispatchEvent(new Event('change'))
+     }}>Switch to earlier import</button>
+     <small>This selects an older set of patient records and carries over your question for review.</small>
+    </div>}
     {m.kind==='unavailable'&&<button disabled={busy} onClick={()=>send(messages[i-1].answer)}>Try again</button>}
     {m.inference&&<details className="inference">
      <summary>Processing details</summary>
