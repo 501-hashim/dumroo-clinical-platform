@@ -39,7 +39,12 @@ function Chat({ask,label}){
    const followUp=/^(what about|how about|now use|instead use|and in|try |only |(?:can you |now )?(?:split|break|group|show) (?:that |it |them |the results )?(?:down )?by )/i.test(prompt)
    const extra=runId?{run_id:runId}:followUp&&context.current?{context_id:context.current}:{}
    if(!followUp)context.current=null
-   const reply=await ask(prompt,extra)
+   let reply=await ask(prompt,extra)
+   if(reply.kind==='review'&&reply.plan_id){
+    const interpretation=reply.inference
+    reply=await ask(reply.proposal,{run_id:reply.plan_id})
+    if(interpretation&&!reply.inference)reply={...reply,inference:interpretation}
+   }
    if(reply.context_id)context.current=reply.context_id
    if(['result','suppressed'].includes(reply.kind))setPrevious(runId ? "" : prompt)
    setMessages(items=>[...items,{...reply,originalQuestion}])
