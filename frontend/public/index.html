@@ -1,23 +1,281 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dumroo · Clinical research</title>
-<link rel="stylesheet" href="/assets/style.css">
-<script defer src="/assets/app.js"></script>
-<link rel="stylesheet" href="/assets/chat.css">
-<script defer src="/assets/chat.js?v=live-3"></script>
-</head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Dumroo.ai · Clinical research</title>
+<link href="/assets/style.css" rel="stylesheet"/>
+<script defer="" src="/assets/app.js"></script>
+<link href="/assets/chat.css" rel="stylesheet"/>
+<script defer="" src="/assets/chat.js?v=live-3"></script>
+<link href="/assets/fonts.css" rel="stylesheet"/>
+<link href="/assets/folio.css" rel="stylesheet"/>
+<link href="/assets/theme.css" rel="stylesheet"/></head>
 <body>
-<header><div class="wrap bar">
-<strong class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path fill="#52dfc6" d="M1 17Q1 3 15 3h4v9h-4q-5 0-5 5v3H1zm34 2q0 14-14 14h-4v-9h4q5 0 5-5v-3h9z"/><path fill="#fff" d="M21 3q13 0 14 11H25q0-3-4-3zM15 33Q2 33 1 22h10q0 3 4 3z"/><circle cx="18" cy="18" r="4" fill="#52dfc6"/></svg>Dumroo</strong>
-<nav><button id="chat"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h18v14H9l-6 4zM7 9h10M7 13h6"/></svg>Ask data</button><button id="explore" class="active"><i data-i="grid"></i>Explorer</button><button id="saved"><i data-i="bookmark"></i>Saved cohorts</button><button id="history"><i data-i="clock"></i>History</button></nav>
+<div class="min-h-[1024px] flex flex-col relative overflow-x-clip bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container" data-stitch-vh="min-h-[1024px]===min-h-screen" id="folio">
+<div aria-hidden="true" class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+<div class="absolute -top-32 -left-32 w-[520px] h-[520px] rounded-full bg-light-secondary-container/25 blur-3xl"></div>
+<div class="absolute -top-24 -right-24 w-[480px] h-[480px] rounded-full bg-light-secondary-container/20 blur-3xl"></div>
+<div class="absolute top-[520px] left-1/2 -translate-x-1/2 w-[720px] h-[360px] rounded-full bg-light-primary-container/10 blur-3xl"></div>
+</div>
+<header class="sticky top-0 z-50 w-full bg-light-surface-container-lowest/75 backdrop-blur-md border-b border-light-outline-variant/50 shadow-[0_4px_24px_rgba(25,27,37,0.04)]">
+<div class="max-w-7xl mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-lg">
+<a class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm" href="#folio">
+<span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-primary-container text-light-on-primary-container shadow-sm">
+<span aria-hidden="true" class="material-symbols-outlined text-title-lg">auto_stories</span>
+</span>
+<span class="flex flex-col">
+<span class="font-headline text-title-lg text-light-primary-container leading-none" data-design-text-token="title-lg">Dumroo.ai</span>
+<span class="font-label text-label-sm text-light-on-surface-variant leading-tight" data-design-text-token="label-sm">Clinical Research</span>
+</span>
+</a>
+<nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
+<a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg" href="#chatbot">Chatbot</a>
+<a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg" href="#capabilities">Datasets</a>
+<a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg" href="#how-it-works">How It Works</a>
+<a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg" href="#researchers">Researchers</a>
+<a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg" href="#footer">Privacy</a>
+</nav>
+<div class="flex items-center gap-gutter-sm shrink-0">
+<button aria-label="Sign in" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-lg shadow-sm hover:opacity-90 transition-opacity duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary whitespace-nowrap" id="signIn" type="button">
+<span data-design-text-token="label-lg">Sign In</span>
+</button>
+</div>
+</div>
+</header>
+<main class="flex-1">
+<section class="pt-14 pb-16 px-page-margin">
+<div class="max-w-6xl mx-auto flex flex-col items-center text-center gap-gutter-lg">
+<p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Explore Clinical Data with AI-Powered Precision</p>
+<h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-primary-container text-balance max-w-4xl" data-design-text-token="display-lg">AI Research Chatbot By Dumroo.ai</h1>
+<div class="flex flex-wrap items-center justify-center gap-gutter-md">
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-lg shadow-[0_10px_28px_rgba(0,71,255,0.28)] border-b-2 border-light-secondary-container hover:bg-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" href="#chatbot" id="tryChat">
+<span data-design-text-token="label-lg">Try Dumroo.ai Chatbot</span>
+</a>
+</div>
+<div class="w-full pt-10 pb-4" id="capabilities">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-stretch">
+<button class="preset-card text-left rounded-xl bg-light-surface-container-lowest/80 backdrop-blur-md border border-light-outline-variant/60 p-gutter-lg shadow-[0_14px_34px_rgba(25,27,37,0.06)] lg:-rotate-3 lg:translate-y-4 hover:rotate-0 hover:-translate-y-1 transition-transform duration-surface-enter flex flex-col justify-between gap-gutter-md cursor-pointer" data-preset-query="How many distinct patients are in this dataset?" type="button">
+<div class="flex flex-col gap-gutter-sm">
+<h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Patient Counts</h2>
+<p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Count each person once, even when a patient has multiple visits, tests or prescriptions.</p>
+</div>
+<span class="font-mono text-mono-sm text-light-on-surface-variant uppercase tracking-wider" data-design-text-token="mono-sm">COHORT SIZE</span>
+</button>
+<button class="preset-card text-left rounded-xl bg-light-surface-container-lowest/85 backdrop-blur-md border border-light-primary-container/25 p-gutter-lg shadow-[0_16px_38px_rgba(0,71,255,0.10)] lg:-rotate-1 lg:translate-y-1 hover:rotate-0 hover:-translate-y-1 transition-transform duration-surface-enter flex flex-col justify-between gap-gutter-md cursor-pointer" data-preset-query="What percentage of patients have type 2 diabetes?" type="button">
+<div class="flex flex-col gap-gutter-sm">
+<h2 class="inline-block w-fit px-2 py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container font-title text-title-md" data-design-text-token="title-md">Diagnosis Analysis</h2>
+<p class="font-body text-body-sm text-light-on-surface text-pretty" data-design-text-token="body-sm">Find patients with a recorded diagnosis and check which medications they were prescribed.</p>
+</div>
+<span class="inline-block w-fit px-2 py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">DIAGNOSES</span>
+</button>
+<button class="preset-card text-left rounded-xl bg-light-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant/60 p-gutter-lg shadow-[0_18px_42px_rgba(25,27,37,0.08)] hover:-translate-y-1 transition-transform duration-surface-enter flex flex-col justify-between gap-gutter-md cursor-pointer" data-preset-query="How many patients had HbA1c above 7%?" type="button">
+<div class="flex flex-col gap-gutter-sm">
+<h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Lab Measurements</h2>
+<p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Compare numeric results with a threshold or average the latest reading per patient.</p>
+</div>
+<span class="font-mono text-mono-sm text-light-primary uppercase tracking-wider" data-design-text-token="mono-sm">LOINC &amp; UNITS</span>
+</button>
+<button class="preset-card text-left rounded-xl bg-light-surface-container-lowest/85 backdrop-blur-md border border-light-primary-container/25 p-gutter-lg shadow-[0_16px_38px_rgba(0,71,255,0.10)] lg:rotate-1 lg:translate-y-1 hover:rotate-0 hover:-translate-y-1 transition-transform duration-surface-enter flex flex-col justify-between gap-gutter-md cursor-pointer" data-preset-query="How many people first started metformin between 2000 and 2020?" type="button">
+<div class="flex flex-col gap-gutter-sm">
+<h2 class="inline-block w-fit px-2 py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container font-title text-title-md" data-design-text-token="title-md">Prescription History</h2>
+<p class="font-body text-body-sm text-light-on-surface text-pretty" data-design-text-token="body-sm">Filter by age and calendar year at the first recorded prescription for a medication.</p>
+</div>
+<span class="inline-block w-fit px-2 py-0.5 rounded-sm bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm uppercase" data-design-text-token="mono-sm">MEDICATIONS</span>
+</button>
+<button class="preset-card text-left rounded-xl bg-light-surface-container-lowest/80 backdrop-blur-md border border-light-outline-variant/60 p-gutter-lg shadow-[0_14px_34px_rgba(25,27,37,0.06)] lg:rotate-3 lg:translate-y-4 hover:rotate-0 hover:-translate-y-1 transition-transform duration-surface-enter flex flex-col justify-between gap-gutter-md cursor-pointer" data-preset-query="How many patients had lower HbA1c using the last reading within 90 days before first metformin and the reading closest to 6 months later within 30 days?" type="button">
+<div class="flex flex-col gap-gutter-sm">
+<h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Paired Lab Results</h2>
+<p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Compare a baseline reading with a follow-up test for the same group of patients.</p>
+</div>
+<span class="font-mono text-mono-sm text-light-on-surface-variant uppercase tracking-wider" data-design-text-token="mono-sm">FOLLOW-UP</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<section class="py-12 px-page-margin" id="chatbot">
+<div class="max-w-5xl mx-auto rounded-xl bg-light-surface-container-lowest/80 backdrop-blur-md border border-light-outline-variant/70 shadow-[0_20px_56px_rgba(25,27,37,0.08)] overflow-hidden">
+<div class="px-gutter-lg py-gutter-md bg-light-surface-container-low/70 border-b border-light-outline-variant/50 flex flex-wrap items-center justify-between gap-gutter-md">
+<div class="flex items-center gap-gutter-sm">
+<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container">
+<span aria-hidden="true" class="material-symbols-outlined text-title-md">forum</span>
+</span>
+<div>
+<h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Dumroo.ai Query Assistant</h2>
+<p class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Clinical records · Aggregate results only</p>
+</div>
+</div>
+<div aria-label="Query mode" class="flex flex-wrap items-center gap-gutter-xs" role="group">
+<button aria-pressed="true" class="mode-btn px-gutter-md py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm transition-colors duration-state-change" data-mode="0" type="button">
+<span data-design-text-token="label-sm">Patient counts</span>
+</button>
+<button aria-pressed="false" class="mode-btn px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest/90 border border-light-outline-variant/70 text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low transition-colors duration-state-change" data-mode="1" type="button">
+<span data-design-text-token="label-sm">Percentages</span>
+</button>
+<button aria-pressed="false" class="mode-btn px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest/90 border border-light-outline-variant/70 text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low transition-colors duration-state-change" data-mode="2" type="button">
+<span data-design-text-token="label-sm">Lab averages</span>
+</button>
+</div>
+</div>
+<div class="p-gutter-lg flex flex-col gap-gutter-lg min-h-[320px] max-h-[460px] overflow-y-auto" id="chat-thread">
+<div class="flex justify-end">
+<div class="max-w-xl rounded-xl rounded-br-sm bg-light-primary-container text-light-on-primary-container px-gutter-lg py-gutter-md shadow-sm">
+<p class="font-body text-body-md" data-design-text-token="body-md" id="preview-sample">How many patients had HbA1c above 7%?</p>
+</div>
+</div>
+<div class="flex justify-start">
+<div class="max-w-3xl rounded-xl rounded-bl-sm bg-light-surface-container-low/80 backdrop-blur-sm border border-light-outline-variant/50 p-gutter-lg flex flex-col gap-gutter-md">
+<div class="flex items-center justify-between gap-gutter-md">
+<span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm" id="preview-meta">Query preview · 2 source tables</span>
+<span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm" id="preview-mode">Mode: Patient counts</span>
+</div>
+<p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md" id="preview-method">I’ll check each patient’s numeric HbA1c results and count anyone with at least one reading above 7%. A patient with several qualifying results counts once.</p>
+<div class="rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
+<blockquote class="font-headline text-body-lg italic text-light-on-surface" data-design-text-token="body-lg" id="preview-criterion">Only readings strictly above 7% qualify. A reading of exactly 7% is excluded.</blockquote>
+<div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant/40">
+<span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm" id="preview-source">Patients and observations · LOINC 4548-4</span>
+<button class="copy-cite-btn inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-light-surface-container-low text-light-primary font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change" type="button">
+<span aria-hidden="true" class="material-symbols-outlined text-body-sm">content_copy</span>
+<span data-design-text-token="label-sm" id="preview-copy">Copy query</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="p-gutter-lg pt-gutter-md bg-light-surface-container-low/50 border-t border-light-outline-variant/50 flex flex-col gap-gutter-md">
+<div class="flex flex-wrap items-center gap-gutter-sm">
+<span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Try asking:</span>
+<button class="preset-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest/90 border border-light-outline-variant/70 text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low hover:border-light-primary transition-colors duration-state-change" data-preset-query="How many patients are there?" type="button">
+<span data-design-text-token="label-sm">Number of patients</span>
+</button>
+<button class="preset-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest/90 border border-light-outline-variant/70 text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low hover:border-light-primary transition-colors duration-state-change" data-preset-query="How many patients had HbA1c above 7%?" type="button">
+<span data-design-text-token="label-sm">HbA1c above 7%</span>
+</button>
+<button class="preset-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest/90 border border-light-outline-variant/70 text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low hover:border-light-primary transition-colors duration-state-change" data-preset-query="How many people were prescribed metformin?" type="button">
+<span data-design-text-token="label-sm">Metformin prescriptions</span>
+</button>
+</div>
+<form class="flex items-center gap-gutter-sm" id="chat-form">
+<label class="sr-only" for="chat-input">Ask about clinical data</label>
+<div class="relative flex-1 flex items-center">
+<span aria-hidden="true" class="material-symbols-outlined absolute left-4 text-light-primary text-title-lg">auto_awesome</span>
+<input class="w-full rounded-full bg-light-surface-container-lowest/95 border border-light-outline-variant pl-12 pr-gutter-lg py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 shadow-sm focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none" id="chat-input" maxlength="400" placeholder="Ask about a diagnosis, medication, or lab result..." required="" type="text"/>
+</div>
+<button aria-label="Send clinical question" class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-light-primary-container text-light-on-primary-container shadow-sm hover:bg-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" type="submit">
+<span aria-hidden="true" class="material-symbols-outlined text-title-lg">arrow_upward</span>
+</button>
+</form>
+</div>
+</div>
+</section>
+<section class="py-section px-page-margin" id="how-it-works">
+<div class="max-w-7xl mx-auto flex flex-col items-center text-center gap-gutter-md">
+<span class="inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant/60 text-light-primary-container font-label text-label-sm shadow-sm uppercase tracking-wider" data-design-text-token="label-sm">
+<span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-light-primary-container"></span>
+            HOW IT WORKS
+            <span aria-hidden="true" class="w-1.5 h-1.5 rounded-full bg-light-primary-container"></span>
+</span>
+<h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance max-w-3xl" data-design-text-token="headline-lg">Simple Steps <span class="block text-light-primary-container">to Query Clinical Data with Dumroo.ai</span>
+</h2>
+<p class="font-body text-body-md text-light-on-surface-variant max-w-xl text-pretty" data-design-text-token="body-md">Select a dataset, ask a clinical question and check how the result was calculated.</p>
+<div class="relative w-full pt-12">
+<div aria-hidden="true" class="hidden lg:block absolute top-1/2 left-12 right-12 h-0.5 bg-light-primary-container/25 -translate-y-1/2 z-0"></div>
+<div class="relative z-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+<article class="relative rounded-xl bg-light-surface-container-lowest/85 backdrop-blur-md border border-light-outline-variant/50 p-gutter-lg pt-10 shadow-[0_14px_36px_rgba(25,27,37,0.06)] flex flex-col items-center text-center gap-gutter-md">
+<span class="absolute -top-5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm flex items-center justify-center font-label text-label-lg text-light-primary-container" data-design-text-token="label-lg">01</span>
+<div aria-hidden="true" class="w-36 h-36 object-cover rounded-md glass-art"><span>forum</span></div>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Ask a Question</h3>
+<p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Describe the patients, clinical event or measurement you want to study.</p>
+</div>
+</article>
+<article class="relative rounded-xl bg-light-surface-container-lowest/85 backdrop-blur-md border border-light-outline-variant/50 p-gutter-lg pt-10 shadow-[0_14px_36px_rgba(25,27,37,0.06)] flex flex-col items-center text-center gap-gutter-md">
+<span class="absolute -top-5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm flex items-center justify-center font-label text-label-lg text-light-primary-container" data-design-text-token="label-lg">02</span>
+<div aria-hidden="true" class="w-36 h-36 object-cover rounded-md glass-art"><span>database</span></div>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Check the Filters</h3>
+<p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Review the diagnosis, medication, timing and units before running a complex study.</p>
+</div>
+</article>
+<article class="relative rounded-xl bg-light-surface-container-lowest/85 backdrop-blur-md border border-light-outline-variant/50 p-gutter-lg pt-10 shadow-[0_14px_36px_rgba(25,27,37,0.06)] flex flex-col items-center text-center gap-gutter-md">
+<span class="absolute -top-5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm flex items-center justify-center font-label text-label-lg text-light-primary-container" data-design-text-token="label-lg">03</span>
+<div aria-hidden="true" class="w-36 h-36 object-cover rounded-md glass-art"><span>query_stats</span></div>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Calculate the Result</h3>
+<p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">PostgreSQL checks the cleaned records and counts each eligible patient once.</p>
+</div>
+</article>
+<article class="relative rounded-xl bg-light-surface-container-lowest/85 backdrop-blur-md border border-light-outline-variant/50 p-gutter-lg pt-10 shadow-[0_14px_36px_rgba(25,27,37,0.06)] flex flex-col items-center text-center gap-gutter-md">
+<span class="absolute -top-5 left-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-light-surface-container-lowest border border-light-outline-variant/60 shadow-sm flex items-center justify-center font-label text-label-lg text-light-primary-container" data-design-text-token="label-lg">04</span>
+<img alt="Verified report" class="w-36 h-36 object-cover rounded-md" src="/assets/export.png"/>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Export Your Cohort</h3>
+<p class="font-body text-body-sm text-light-on-surface-variant text-pretty" data-design-text-token="body-sm">Download the released total and its filters as JSON from the cohort explorer.</p>
+</div>
+</article>
+</div>
+</div>
+</div>
+</section>
+<section class="py-section px-page-margin" id="researchers">
+<div class="max-w-7xl mx-auto flex flex-col items-center text-center gap-gutter-xl">
+<h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance max-w-3xl" data-design-text-token="headline-lg">Questions Researchers Can Ask</h2>
+<div class="w-full grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch pt-10">
+<article class="relative rounded-xl bg-light-surface-container-lowest/80 backdrop-blur-md border border-light-outline-variant/50 px-gutter-lg pb-gutter-xl pt-14 shadow-[0_12px_32px_rgba(25,27,37,0.06)] flex flex-col justify-between gap-gutter-lg" data-preset-query="How many patients first started metformin between 2000 and 2020?" role="button" tabindex="0">
+<span aria-hidden="true" class="absolute -top-10 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full object-cover border-4 border-light-surface-bright shadow-md persona">medication</span>
+<p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">“How many patients first started metformin between 2000 and 2020?”</p>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Prescription history</h3>
+<p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">First recorded prescription</p>
+</div>
+</article>
+<article class="relative rounded-xl bg-light-surface-container-lowest/80 backdrop-blur-md border border-light-outline-variant/50 px-gutter-lg pb-gutter-xl pt-14 shadow-[0_12px_32px_rgba(25,27,37,0.06)] flex flex-col justify-between gap-gutter-lg" data-preset-query="What percentage of patients had a numeric HbA1c test?" role="button" tabindex="0">
+<span aria-hidden="true" class="absolute -top-10 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full object-cover border-4 border-light-surface-bright shadow-md persona">biotech</span>
+<p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">“What percentage of patients had a numeric HbA1c test?”</p>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Laboratory coverage</h3>
+<p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Proportion of the selected dataset</p>
+</div>
+</article>
+<article class="relative rounded-xl bg-light-surface-container-lowest/80 backdrop-blur-md border border-light-outline-variant/50 px-gutter-lg pb-gutter-xl pt-14 shadow-[0_12px_32px_rgba(25,27,37,0.06)] flex flex-col justify-between gap-gutter-lg" data-preset-query="What is the average latest HbA1c?" role="button" tabindex="0">
+<span aria-hidden="true" class="absolute -top-10 left-1/2 -translate-x-1/2 w-20 h-20 rounded-full object-cover border-4 border-light-surface-bright shadow-md persona">monitor_heart</span>
+<p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">“What is the average latest HbA1c?”</p>
+<div class="flex flex-col gap-gutter-xs">
+<h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Clinical measurements</h3>
+<p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">One numeric result per patient</p>
+</div>
+</article>
+</div>
+</div>
+</section>
+</main>
+<footer class="w-full bg-light-surface-container-lowest/75 backdrop-blur-md border-t border-light-outline-variant/50 py-gutter-xl px-page-margin" id="footer">
+<div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+<div class="flex items-center gap-gutter-sm">
+<span class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-light-primary-container text-light-on-primary-container">
+<span aria-hidden="true" class="material-symbols-outlined text-body-md">auto_stories</span>
+</span>
+<span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Dumroo.ai</span>
+</div>
+<div class="flex flex-wrap items-center gap-gutter-lg">
+<a class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary transition-colors" data-design-text-token="body-sm" href="#chatbot">Chatbot</a>
+<a class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary transition-colors" data-design-text-token="body-sm" href="#capabilities">Datasets</a>
+<a class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary transition-colors" data-design-text-token="body-sm" href="#how-it-works">How It Works</a>
+<a class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary transition-colors" data-design-text-token="body-sm" href="#researchers">Researchers</a>
+</div>
+<p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Groups below 10 are hidden for privacy.</p>
+</div>
+</footer>
+</div><div id="desk"><div hidden="" id="studio"><header><div class="wrap bar">
+<strong class="brand"><svg aria-hidden="true" height="36" viewbox="0 0 36 36" width="36"><path d="M1 17Q1 3 15 3h4v9h-4q-5 0-5 5v3H1zm34 2q0 14-14 14h-4v-9h4q5 0 5-5v-3h9z" fill="#52dfc6"></path><path d="M21 3q13 0 14 11H25q0-3-4-3zM15 33Q2 33 1 22h10q0 3 4 3z" fill="#fff"></path><circle cx="18" cy="18" fill="#52dfc6" r="4"></circle></svg>Dumroo</strong>
+<nav><button id="chat"><svg fill="none" height="19" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24" width="19"><path d="M3 4h18v14H9l-6 4zM7 9h10M7 13h6"></path></svg>Ask data</button><button class="active" id="explore"><i data-i="grid"></i>Explorer</button><button id="saved"><i data-i="bookmark"></i>Saved cohorts</button><button id="history"><i data-i="clock"></i>History</button></nav>
 <button id="account"><i data-i="user"></i><span>Researcher</span><i data-i="exit"></i></button>
-</div></header>
-<main class="wrap">
+</div></header><main class="wrap">
 <div class="intro"><h1 id="title">Cohort explorer</h1><label class="picker"><i data-i="db"></i><select aria-label="Dataset" id="dataset"></select><i data-i="down"></i></label></div>
-<p id="notice" role="alert" hidden></p>
-<div hidden id="chatRoot"></div>
+<p hidden="" id="notice" role="alert"></p>
+<div hidden="" id="chatRoot"></div>
 <div id="workspace">
 <section class="criteria">
 <div class="heading"><h2>Clinical criteria</h2><button id="reset"><i data-i="reset"></i>Reset</button></div>
@@ -26,12 +284,10 @@
 </section>
 <aside>
 <section class="result"><div class="heading"><h2>Cohort size</h2><span id="state"></span></div>
-<div id="answer" aria-live="polite"></div><canvas id="wave" aria-hidden="true"></canvas></section>
+<div aria-live="polite" id="answer"></div><canvas aria-hidden="true" id="wave"></canvas></section>
 <section class="details"><h2>Query summary</h2><p id="summary"></p><button id="download"><i data-i="download"></i>Export result</button></section>
 <div class="privacy"><i data-i="shield"></i><span>Counts below 10 are hidden to protect patient privacy.</span></div>
 </aside>
 </div>
-<section hidden id="library"></section>
-</main>
-<dialog id="modal"><form id="form"><div class="heading"><h2 id="modalTitle"></h2><button type="button" aria-label="Close" id="close"><i data-i="close"></i></button></div><div id="fields"></div><p role="alert" id="error"></p><button class="primary" id="submit"></button></form></dialog>
-</body></html>
+<section hidden="" id="library"></section>
+</main></div><dialog id="modal"><form id="form"><div class="heading"><h2 id="modalTitle"></h2><button aria-label="Close" id="close" type="button"><i data-i="close"></i></button></div><div id="fields"></div><p id="error" role="alert"></p><button class="primary" id="submit"></button></form></dialog></div></body></html>

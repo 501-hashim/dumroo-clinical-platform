@@ -12,11 +12,15 @@ function Icon({path}){
 }
 function Chat({ask,label}){
  const [messages,setMessages]=useState([])
- const [question,setQuestion]=useState('')
+ const [question,setQuestion]=useState(()=>window.draftQuery || '')
  const [busy,setBusy]=useState(false)
  const [previous,setPrevious]=useState('')
  const context=useRef(null)
  const box=useRef(null)
+ useEffect(()=>{
+  window.draftQuery=''
+  if(question)box.current.focus()
+ },[])
  const stream=useRef(null)
  useEffect(()=>{stream.current.scrollTop=stream.current.scrollHeight},[messages,busy])
  async function send(input,runId=null){

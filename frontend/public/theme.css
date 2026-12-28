@@ -1,0 +1,19 @@
+html{scroll-behavior:smooth}
+body{margin:0;background:#f7f8fc}
+[hidden]{display:none!important}
+#folio .material-symbols-outlined,#folio .glass-art span,#folio .persona{font-family:"Material Symbols Outlined";font-weight:400;line-height:1;vertical-align:middle;font-feature-settings:"liga";font-style:normal}
+#folio .glass-art,#folio .persona{display:grid;place-items:center;color:#234be8;background:linear-gradient(140deg,#fff,#dae5ff 70%,#fff);box-shadow:inset 3px 4px 8px white,0 12px 25px #2544b828}
+#folio .glass-art{border-radius:32%;transform:rotate(-9deg);font-size:80px;text-shadow:2px 4px white,4px 6px #93acff}
+#folio .persona{font-size:38px}
+#folio [data-preset-query]{cursor:pointer}
+@scope (#desk){
+ :scope{--teal:#224be4;--line:#dae1f1;font-family:"Instrument Sans",sans-serif;min-height:100vh;background:linear-gradient(#e8efff,#fafbff)}
+ header{background:#183ac2}
+ h1,h2,.brand{font-family:Faustina,Georgia,serif}
+ button,.picker,input,select{border-radius:24px}
+ dialog,.chatPanel{border-radius:24px;box-shadow:0 18px 60px #1a34851a}
+ dialog::backdrop{background:#17285755;backdrop-filter:blur(6px)}
+ .symbol,.examples button:hover{background:#e8efff;color:var(--teal)}
+}
+#desk dialog .brand{color:#183ac2}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

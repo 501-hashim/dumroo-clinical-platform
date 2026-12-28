@@ -95,8 +95,8 @@ function promptForm(title,action,submit,locked=false){
  $('submit').textContent=action
  $('fields').replaceChildren()
  $('error').textContent=''
- $('close').hidden=locked
- $('modal').oncancel=e=>{if(locked)e.preventDefault()}
+ $('close').hidden=false
+
  $('form').onsubmit=async e=>{
   e.preventDefault()
   $('submit').disabled=true
@@ -129,6 +129,9 @@ function login(){
   }
   const current=datasets.find(d=>d.family==='coherent')||datasets[0]
   $('dataset').value=current.id
+  $('folio').hidden=true
+  $('studio').hidden=false
+  window.scrollTo(0,0)
   navigate('chat')
   mountChat()
   render()
@@ -240,4 +243,59 @@ function wave(){
 new ResizeObserver(wave).observe($('wave'))
 render()
 invalidate()
-login()
+const draft=$('chat-input')
+$('signIn').onclick=()=>{
+ window.draftQuery=draft.value.trim()
+ login()
+}
+$('chat-form').onsubmit=event=>{
+ event.preventDefault()
+ if(draft.value.trim())$('signIn').click()
+ else draft.focus()
+}
+for(const preset of document.querySelectorAll('[data-preset-query]')){
+ preset.onclick=()=>{
+  draft.value=preset.dataset.presetQuery
+  $('chatbot').scrollIntoView({block:'center'})
+  draft.focus({preventScroll:true})
+ }
+}
+const modes=[...document.querySelectorAll('.mode-btn')]
+const activeMode=modes[0].className
+const inactiveMode=modes[1].className
+const previewFields=['sample','method','criterion','source']
+const previews=[
+ previewFields.map(name=>$('preview-'+name).textContent),
+ ['What percentage of patients have type 2 diabetes?', 'Compare distinct patients with a matching diagnosis to the total patient population.', 'Each patient contributes once, even with repeated diagnoses.', 'Patients and conditions'],
+ ['What is the average latest HbA1c?', 'Select the latest numeric HbA1c result for each patient, then average those values.', 'Patients without a numeric result are excluded.', 'Patients and observations']
+]
+modes.forEach((mode,index)=>{
+ mode.onclick=()=>{
+  modes.forEach(button=>{
+   button.className=button===mode?activeMode:inactiveMode
+   button.setAttribute('aria-pressed',button===mode)
+  })
+  previewFields.forEach((name,i)=>$('preview-'+name).textContent=previews[index][i])
+  $('preview-mode').textContent='Mode: '+mode.textContent.trim()
+  draft.value=previews[index][0]
+ }
+})
+$('preview-copy').closest('button').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText($('preview-sample').textContent)
+  $('preview-copy').textContent='Copied'
+ }catch{
+  draft.value=$('preview-sample').textContent
+  draft.select()
+ }
+ setTimeout(()=>$('preview-copy').textContent='Copy query',1800)
+}
+for(const example of document.querySelectorAll('article[data-preset-query]')){
+ example.tabIndex=0
+ example.onkeydown=event=>{
+  if(event.key==='Enter'||event.key===' '){
+   event.preventDefault()
+   example.click()
+  }
+ }
+}

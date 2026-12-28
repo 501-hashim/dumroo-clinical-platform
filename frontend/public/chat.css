@@ -1,3 +1,4 @@
+@scope (#desk) {
 .chatPanel{height:clamp(565px,calc(100dvh - 220px),880px);display:flex;flex-direction:column;margin-bottom:22px}
 .chatTop,.chatTop span,.examples b,.chatNote,.compose form,.symbol{display:flex;align-items:center}
 .chatTop{justify-content:space-between;padding:13px 24px;border-bottom:1px solid var(--line);font-size:.9rem;font-weight:600;color:#425e71}
@@ -45,3 +46,4 @@
 .inference{margin-top:10px;font-size:.85rem;color:var(--teal)}
 .inference summary{cursor:pointer;font-weight:600;line-height:1.6}
 .thread .interpretation{color:#235365;margin-top:10px}
+}
