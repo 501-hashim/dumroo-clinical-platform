@@ -2,8 +2,8 @@ import React, {useEffect,useRef,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 
 const examples = [
- ['Patients','How many people are in the cleaned dataset?','M15 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 20a7 6 0 0 1 14 0M5 6q-4 3 0 6M19 6q4 3 0 6M2 18l2-3M22 18l-2-3'],
- ['Test coverage','What percentage of patients had an HbA1c test?','M2 12h5l3-9 4 18 3-9h5'],
+ ['Patients','How many patients are there?','M15 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M5 20a7 6 0 0 1 14 0M5 6q-4 3 0 6M19 6q4 3 0 6M2 18l2-3M22 18l-2-3'],
+ ['Lab testing','What percentage of patients had an HbA1c test?','M2 12h5l3-9 4 18 3-9h5'],
  ['Medication','How many patients were aged 65 or older at their first lisinopril prescription?','M4 12l8-8a5.66 5.66 0 0 1 8 8l-8 8a5.66 5.66 0 0 1-8-8zM8 8l8 8'],
  ['Lab results','What is the average latest HbA1c?','M8 3h8M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M8 14h8']
 ]
@@ -51,8 +51,8 @@ function Chat({ask,label}){
   <div className="thread" role="log" ref={stream}>
    {!messages.length && <div className="welcome">
     <div className="symbol"><Icon path="M2 12h5l3-9 4 18 3-9h5"/></div>
-    <h2>What would you like to investigate?</h2>
-    <p>Ask about your selected dataset. Local Ollama interprets the question and PostgreSQL calculates the result.</p>
+    <h2>What would you like to explore?</h2>
+    <p>Explore patient groups, prescriptions and lab results. Ask a question to get started.</p>
     <div className="examples">{examples.map(([title,q,path])=><button key={title} onClick={()=>send(q)}><b><Icon path={path}/>{title}</b>{q}</button>)}</div>
    </div>}
    {messages.map((m,i)=><article key={i} className={m.user?'mine':'reply'}>
@@ -72,22 +72,22 @@ function Chat({ask,label}){
     </div>}
     {m.method&&<small>{m.method}</small>}
     {m.kind==='suppressed'&&<small>Suppression applies even when some overlapping groups are large. It never confirms that there are zero matches.</small>}
-    {m.kind==='unavailable'&&<button disabled={busy} onClick={()=>send(messages[i-1].answer)}>Retry locally</button>}
+    {m.kind==='unavailable'&&<button disabled={busy} onClick={()=>send(messages[i-1].answer)}>Try again</button>}
     {m.inference&&<details className="inference">
-     <summary>Local Ollama · {m.inference.model} · {(m.inference.ms/1000).toFixed(1)} s</summary>
-     <small>Local inference {m.inference.request_id} · {m.inference.calls || 1} {(m.inference.calls||1)===1?'call':'calls'} · {m.inference.tokens ?? '—'} generated tokens. {m.operation?'Intent: '+m.operation+'. ':''}Ollama interprets the question. PostgreSQL computes released statistics.</small>
+     <summary>Processing details</summary>
+     <small>Processed on this device in {(m.inference.ms/1000).toFixed(1)} seconds. Results are calculated from the selected patient records.</small>
     </details>}
-    {m.sources&&<small>Source · {label} · {m.sources.join(', ')}</small>}
+    {m.sources&&<small>Source · {label} · {m.sources.map(source=>({patients:'Patients',conditions:'Diagnoses',medications:'Prescriptions',observations:'Lab results'}[source]||source)).join(', ')}</small>}
    </article>)}
-   {busy&&<article className="reply">Reading your question and checking supported filters…</article>}
+   {busy&&<article className="reply">Checking patient records…</article>}
   </div>
   <div className="compose">
    <form onSubmit={event=>{event.preventDefault();send(question)}}>
-    <textarea ref={box} rows="2" maxLength="400" aria-label="Research question" placeholder="Ask a question about this dataset…" value={question} onChange={e=>setQuestion(e.target.value)}
+    <textarea ref={box} rows="2" maxLength="400" aria-label="Research question" placeholder="Ask about patients, prescriptions or lab results…" value={question} onChange={e=>setQuestion(e.target.value)}
      onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send(question)}}}/>
     <button aria-label="Send question" disabled={busy||!question.trim()}><Icon path="M12 20V4M5 11l7-7 7 7"/></button>
    </form>
-   <div className="chatNote"><Icon path="M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6"/>Aggregate answers only. Small groups and revealing comparisons are hidden.</div>
+   <div className="chatNote"><Icon path="M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6"/>Patient privacy is protected. Small groups and sensitive comparisons are hidden.</div>
   </div>
  </section>
 }

@@ -64,7 +64,7 @@ function invalidate(state='Ready',label='Run query to see results'){
 async function request(path,body){
  const response=await fetch(path,{headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
   method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error'})
- if(!response.ok)throw new Error(({403:'Please sign in to access this dataset.',422:'Check your clinical codes, units and numeric inputs.',404:'This dataset is unavailable.'})[response.status]||'Service unavailable. Check the database and try again.')
+ if(!response.ok)throw new Error(({403:'Please sign in to access this dataset.',422:'Check your clinical codes, units and numeric inputs.',404:'This dataset is unavailable.'})[response.status]||'Unable to connect. Please try again.')
  return response.json()
 }
 function showError(e){
@@ -152,10 +152,15 @@ $('signin-form').onsubmit=async event=>{
 }
 async function openWorkspace(){
   const datasets=await request('/datasets')
-  if(!datasets.length)throw new Error('No processed datasets are available. Ingest a dataset first.')
+  if(!datasets.length)throw new Error('No patient records are available. Contact your administrator.')
   $('dataset').replaceChildren()
+  const imports=new Map()
   for(const d of datasets.reverse()){
-   $('dataset').add(new Option(d.family+' · v'+d.version,d.id))
+   const name=d.family==='coherent'?'Patient records':d.family.replace(/[_-]+/g,' ').replace(/\b\w/g,letter=>letter.toUpperCase())
+   const previous=imports.get(d.family)||0
+   imports.set(d.family,previous+1)
+   const label=previous?name+' — previous import '+previous:name
+   $('dataset').add(new Option(label,d.id))
   }
   const current=datasets.find(d=>d.family==='coherent')||datasets[0]
   $('dataset').value=current.id
