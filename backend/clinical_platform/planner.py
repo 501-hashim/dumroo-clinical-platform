@@ -47,7 +47,7 @@ increased higher rose rise improved improve compared difference compare later ea
 around closest prior following same as window pre post index only ever condition drug
 there whose most recent with at earliest how much did go down went up go for during
 into get have also had on new starts began starting their compared versus relative
-people treatment show report for see want i like know using medication condition lab""".split()
+people treatment show report for see want i like know using medication condition lab they""".split()
 )
 REJECT = re.compile(
     r"\b(?:names?|ids?|identifiers?|patient id|email|phone|address|individual|records for|"
@@ -132,7 +132,14 @@ def interpret(masked):
         "average first lab calendar -> mean,none,lab. "
         "age at first medication for patients aged -> count,none,medication. "
         "how many had lower lab after medication -> decrease,none,medication. "
-        "by year -> year. by age bands -> age. Return only the requested keys."
+        "by year -> year. by age bands -> age. "
+        "For combined filters, the anchor is the event named after first, started or began. "
+        "When first medication is specified, use medication as the anchor and diagnoses as cohort conditions. "
+        "A lab threshold checks for qualifying readings. "
+        "Example: how many patients aged when they started medication with diagnosis had lab threshold "
+        "first medication event timing -> count,none,medication. "
+        "Example: count patients with lab threshold before first diagnosis -> count,none,diagnosis. "
+        "Return only the requested keys."
     )
     plan = request_json(message, masked, schema, 80)
     if (
@@ -179,10 +186,12 @@ def parse(text):
     )
     q = re.sub(r"\b(?:aged? )?(\d{1,3})\+", r"aged \1 and older", q)
     q = re.sub(
-        r"\b(?:aged? )?(\d{1,3}) (?:and|or) (?:older|above)\b", r"aged \1 and older", q
+        r"\b(?:aged? )?(\d{1,3}) (?:and|or) (?:older|above|over)\b", r"aged \1 and older", q
     )
     q = re.sub(r"\baged? (\d{1,3})[-–](\d{1,3})\b", r"aged \1 to \2", q)
     q = q.replace("aged aged ", "aged ").replace("at the time of their", "at their")
+    q = re.sub(r"\b(?:at least one|one or more) (?:recorded )?", "", q)
+    q = q.replace("≥", ">=").replace("≤", "<=")
     if REJECT.search(q) or re.search(r"[^a-z0-9 ,.%/<>=\[\]\-]", q):
         return UNSUPPORTED
     found = {}
@@ -225,7 +234,7 @@ def parse(text):
         filters["diagnosis"] = "type 2 diabetes"
     anchor = next(k for k in ANCHORS if k in filters)
     threshold = None
-    if anchor == "lab":
+    if "lab" in filters:
         comparison_pattern = "|".join(
             map(re.escape, sorted(COMPARISONS, key=len, reverse=True))
         )
@@ -249,6 +258,36 @@ def parse(text):
             r"\b(?:under|above|over|below|least|most|at most|than|allowing)\b", stem
         ) and not re.search(r"(?:at least|over|under|younger than) \d+", stem):
             return UNSUPPORTED
+    lab_timing = None
+    if anchor != "lab" and threshold:
+        if re.search(r"\b(?:first|initial|earliest) (?:numeric |recorded )?lab\b", stem):
+            return {
+                "kind": "clarify",
+                "answer": "Do you mean any qualifying lab result, or the first lab result? This analysis supports at least one qualifying reading relative to the first prescription or diagnosis.",
+            }
+        event = anchor
+        timing = re.search(
+            r"\b(on or after|on or before|after|before) (?:the |their )?"
+            r"(?:first|initial|earliest) (?:recorded )?" + event
+            + r"(?: date| dose| prescription| result| diagnosis)?\b",
+            stem,
+        )
+        if timing:
+            lab_timing = {
+                "after": "after",
+                "before": "before",
+                "on or after": "on_or_after",
+                "on or before": "on_or_before",
+            }[timing[1]]
+            stem = stem[:timing.start()] + f" first {event} event timing " + stem[timing.end():]
+        elif re.search(r"\b(after|before|following|prior|later)\b", stem):
+            return {
+                "kind": "clarify",
+                "answer": "Which event should the lab result be measured against? "
+                "Specify before or after the first prescription or diagnosis.",
+            }
+        else:
+            lab_timing = "any"
     group_age = bool(
         re.search(
             r"\bage (?:bands?|groups?|brackets?|decades?)\b|\bby decade of age\b", stem
@@ -336,7 +375,7 @@ def parse(text):
         stem,
     ):
         return UNSUPPORTED
-    if anchor == "diagnosis" and "lab" in filters and not comparison:
+    if anchor == "diagnosis" and "lab" in filters and not comparison and not lab_timing:
         return UNSUPPORTED
     if anchor == "diagnosis" and not re.search(
         r"(?:first|initial|earliest) (?:recorded |diagnosed with |diagnosis of )?diagnosis\b|\bdiagnosis (?:diagnosis|first recorded)\b",
@@ -424,7 +463,7 @@ def parse(text):
         r"\b(days?|months?|follow up|baseline|within)\b", stem
     ):
         return UNSUPPORTED
-    if "lab" in filters and not windows and anchor != "lab":
+    if "lab" in filters and not windows and anchor != "lab" and not lab_timing:
         return UNSUPPORTED
     if mean and (
         "lab" not in filters or (not windows and anchor != "lab") or lower or higher
@@ -449,7 +488,7 @@ def parse(text):
     if (
         set(stem.split())
         - SAFE
-        - {"threshold", "calendar", "window", "allowing", "prescription", "dose"}
+        - {"threshold", "calendar", "window", "allowing", "prescription", "dose", "event", "timing"}
     ):
         return UNSUPPORTED
     measure = (
@@ -474,6 +513,7 @@ def parse(text):
         maximum=ceiling,
         threshold=threshold,
         windows=windows,
+        lab_timing=lab_timing,
         stem=stem,
     )
 
@@ -491,9 +531,22 @@ def describe(plan):
     method = [event[0].upper() + event[1:]]
     if plan.get("threshold"):
         op, value = plan["threshold"]
-        method.append(
-            f"First numeric result {op} {value} {lab_spec(filters['lab'])[1]}"
-        )
+        if plan.get("lab_timing"):
+            timing = {
+                "after": "strictly after",
+                "before": "strictly before",
+                "on_or_after": "on or after",
+                "on_or_before": "on or before",
+                "any": "at any date relative to",
+            }[plan["lab_timing"]]
+            method.append(
+                f"At least one numeric {filters['lab']} result {op} {value} "
+                f"{lab_spec(filters['lab'])[1]} {timing} that event; each patient counted once"
+            )
+        else:
+            method.append(
+                f"First numeric result {op} {value} {lab_spec(filters['lab'])[1]}"
+            )
     if plan["start"]:
         method.append(f"Calendar years {plan['start']}–{plan['end']} inclusive")
     if plan["minimum"] or plan["maximum"] is not None:
@@ -585,7 +638,20 @@ def compile_query(dataset, plan):
         op, args["threshold"] = plan["threshold"]
         if op not in COMPARISONS.values():
             raise ValueError("Unsupported comparison")
-        restrictions.append(f"a.value {op} %(threshold)s")
+        if plan.get("lab_timing"):
+            timing = {
+                "after": "o.observed > a.day",
+                "before": "o.observed < a.day",
+                "on_or_after": "o.observed >= a.day",
+                "on_or_before": "o.observed <= a.day",
+                "any": "TRUE",
+            }[plan["lab_timing"]]
+            restrictions.append(f"""EXISTS (
+                SELECT FROM observations o WHERE o.dataset_id=%(dataset)s AND o.pid=a.pid
+                AND o.code=%(lab)s AND o.unit=%(unit)s AND o.numeric_value {op} %(threshold)s
+                AND {timing})""")
+        else:
+            restrictions.append(f"a.value {op} %(threshold)s")
     if plan["maximum"] is not None:
         restrictions.append("a.years <= %(max_age)s")
     if plan["start"]:
