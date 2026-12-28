@@ -30,7 +30,7 @@
 </span>
 </a>
 <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
-<a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg" href="#chatbot">Chatbot</a>
+<a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg" href="#sign-in">Workspace</a>
 <a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg" href="#capabilities">Datasets</a>
 <a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg" href="#how-it-works">How It Works</a>
 <a class="font-label text-label-lg text-light-on-surface hover:text-light-primary transition-colors duration-state-change whitespace-nowrap" data-design-text-token="label-lg" href="#researchers">Researchers</a>
@@ -49,8 +49,8 @@
 <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Explore Clinical Data with AI-Powered Precision</p>
 <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-light-primary-container text-balance max-w-4xl" data-design-text-token="display-lg">Patient Data Analytics for Researchers</h1>
 <div class="flex flex-wrap items-center justify-center gap-gutter-md">
-<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-lg shadow-[0_10px_28px_rgba(0,71,255,0.28)] border-b-2 border-light-secondary-container hover:bg-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" href="#chatbot" id="tryChat">
-<span data-design-text-token="label-lg">Try Hexa AI Chatbot</span>
+<a class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-3.5 rounded-md bg-light-primary-container text-light-on-primary-container font-label text-label-lg shadow-[0_10px_28px_rgba(0,71,255,0.28)] border-b-2 border-light-secondary-container hover:bg-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" href="#sign-in" id="tryChat">
+<span data-design-text-token="label-lg">Open research workspace</span>
 </a>
 </div>
 <div class="w-full pt-10 pb-4" id="capabilities">
@@ -94,82 +94,21 @@
 </div>
 </div>
 </section>
-<section class="py-12 px-page-margin" id="chatbot">
-<div class="max-w-5xl mx-auto rounded-xl bg-light-surface-container-lowest/80 backdrop-blur-md border border-light-outline-variant/70 shadow-[0_20px_56px_rgba(25,27,37,0.08)] overflow-hidden">
-<div class="px-gutter-lg py-gutter-md bg-light-surface-container-low/70 border-b border-light-outline-variant/50 flex flex-wrap items-center justify-between gap-gutter-md">
-<div class="flex items-center gap-gutter-sm">
-<span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container">
-<span aria-hidden="true" class="material-symbols-outlined text-title-md">forum</span>
-</span>
-<div>
-<h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Hexa AI Query Assistant</h2>
-<p class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Clinical records · Aggregate results only</p>
+<section aria-labelledby="overview-title" class="research-overview" id="research-overview">
+<div class="overview-heading"><span class="overview-eyebrow">CONNECTED CLINICAL DATA</span>
+<h2 id="overview-title">One dataset.<br/><em>Many research perspectives.</em></h2>
+<p>Explore how patient records connect diagnoses, prescriptions and lab measurements.</p></div>
+<div class="overview-map">
+<div class="overview-center"><span aria-hidden="true" class="material-symbols-outlined">hub</span><div><strong>Patient records</strong><span>The link across your clinical data</span></div></div>
+<div class="overview-sources">
+<button aria-pressed="true" class="overview-source" data-source="patients" type="button"><span aria-hidden="true" class="material-symbols-outlined">groups</span><strong>Patients</strong><span>Population &amp; age</span></button>
+<button aria-pressed="false" class="overview-source" data-source="conditions" type="button"><span aria-hidden="true" class="material-symbols-outlined">clinical_notes</span><strong>Diagnoses</strong><span>Conditions &amp; cohorts</span></button>
+<button aria-pressed="false" class="overview-source" data-source="medications" type="button"><span aria-hidden="true" class="material-symbols-outlined">medication</span><strong>Medications</strong><span>Prescriptions &amp; timing</span></button>
+<button aria-pressed="false" class="overview-source" data-source="observations" type="button"><span aria-hidden="true" class="material-symbols-outlined">biotech</span><strong>Lab results</strong><span>Measurements &amp; trends</span></button>
 </div>
-</div>
-<div aria-label="Query mode" class="flex flex-wrap items-center gap-gutter-xs" role="group">
-<button aria-pressed="true" class="mode-btn px-gutter-md py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm transition-colors duration-state-change" data-mode="0" type="button">
-<span data-design-text-token="label-sm">Patient counts</span>
-</button>
-<button aria-pressed="false" class="mode-btn px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest/90 border border-light-outline-variant/70 text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low transition-colors duration-state-change" data-mode="1" type="button">
-<span data-design-text-token="label-sm">Percentages</span>
-</button>
-<button aria-pressed="false" class="mode-btn px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest/90 border border-light-outline-variant/70 text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low transition-colors duration-state-change" data-mode="2" type="button">
-<span data-design-text-token="label-sm">Lab averages</span>
-</button>
-</div>
-</div>
-<div class="p-gutter-lg flex flex-col gap-gutter-lg min-h-[320px] max-h-[460px] overflow-y-auto" id="chat-thread">
-<div class="flex justify-end">
-<div class="max-w-xl rounded-xl rounded-br-sm bg-light-primary-container text-light-on-primary-container px-gutter-lg py-gutter-md shadow-sm">
-<p class="font-body text-body-md" data-design-text-token="body-md" id="preview-sample">How many patients had HbA1c above 7%?</p>
-</div>
-</div>
-<div class="flex justify-start">
-<div class="max-w-3xl rounded-xl rounded-bl-sm bg-light-surface-container-low/80 backdrop-blur-sm border border-light-outline-variant/50 p-gutter-lg flex flex-col gap-gutter-md">
-<div class="flex items-center justify-between gap-gutter-md">
-<span class="font-label text-label-sm text-light-primary uppercase tracking-wider" data-design-text-token="label-sm" id="preview-meta">Query preview · 2 source tables</span>
-<span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm" id="preview-mode">Mode: Patient counts</span>
-</div>
-<p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md" id="preview-method">I’ll check each patient’s numeric HbA1c results and count anyone with at least one reading above 7%. A patient with several qualifying results counts once.</p>
-<div class="rounded-md bg-light-surface-container-lowest/90 border border-light-outline-variant/60 p-gutter-md flex flex-col gap-gutter-sm">
-<blockquote class="font-headline text-body-lg italic text-light-on-surface" data-design-text-token="body-lg" id="preview-criterion">Only readings strictly above 7% qualify. A reading of exactly 7% is excluded.</blockquote>
-<div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant/40">
-<span class="font-mono text-mono-sm text-light-primary" data-design-text-token="mono-sm" id="preview-source">Patients and observations · LOINC 4548-4</span>
-<button class="copy-cite-btn inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-light-surface-container-low text-light-primary font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change" type="button">
-<span aria-hidden="true" class="material-symbols-outlined text-body-sm">content_copy</span>
-<span data-design-text-token="label-sm" id="preview-copy">Copy query</span>
-</button>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class="p-gutter-lg pt-gutter-md bg-light-surface-container-low/50 border-t border-light-outline-variant/50 flex flex-col gap-gutter-md">
-<div class="flex flex-wrap items-center gap-gutter-sm">
-<span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Try asking:</span>
-<button class="preset-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest/90 border border-light-outline-variant/70 text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low hover:border-light-primary transition-colors duration-state-change" data-preset-query="How many patients are there?" type="button">
-<span data-design-text-token="label-sm">Number of patients</span>
-</button>
-<button class="preset-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest/90 border border-light-outline-variant/70 text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low hover:border-light-primary transition-colors duration-state-change" data-preset-query="How many patients had HbA1c above 7%?" type="button">
-<span data-design-text-token="label-sm">HbA1c above 7%</span>
-</button>
-<button class="preset-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest/90 border border-light-outline-variant/70 text-light-on-surface font-label text-label-sm hover:bg-light-surface-container-low hover:border-light-primary transition-colors duration-state-change" data-preset-query="How many people were prescribed metformin?" type="button">
-<span data-design-text-token="label-sm">Metformin prescriptions</span>
-</button>
-</div>
-<form class="flex items-center gap-gutter-sm" id="chat-form">
-<label class="sr-only" for="chat-input">Ask about clinical data</label>
-<div class="relative flex-1 flex items-center">
-<span aria-hidden="true" class="material-symbols-outlined absolute left-4 text-light-primary text-title-lg">auto_awesome</span>
-<input class="w-full rounded-full bg-light-surface-container-lowest/95 border border-light-outline-variant pl-12 pr-gutter-lg py-3 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant/70 shadow-sm focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none" id="chat-input" maxlength="400" placeholder="Ask about a diagnosis, medication, or lab result..." required="" type="text"/>
-</div>
-<button aria-label="Send clinical question" class="inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-light-primary-container text-light-on-primary-container shadow-sm hover:bg-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary" type="submit">
-<span aria-hidden="true" class="material-symbols-outlined text-title-lg">arrow_upward</span>
-</button>
-</form>
-</div>
-</div>
-</section>
+<div aria-live="polite" class="overview-detail"><div><span class="overview-eyebrow" id="source-label">PATIENTS</span><h3 id="source-title">Start with the population.</h3><p id="source-description">Count distinct patients and define age-based groups. Repeated visits and records can be linked to the same patient.</p></div><span aria-hidden="true" class="material-symbols-outlined overview-detail-icon">query_stats</span></div>
+<div class="overview-bottom"><p><span aria-hidden="true" class="material-symbols-outlined">shield</span>Aggregate insights. Groups below 10 are hidden for privacy.</p><a href="#sign-in">Explore in your workspace <span aria-hidden="true">↗</span></a></div>
+</div></section>
 <section class="py-section px-page-margin" id="how-it-works">
 <div class="max-w-7xl mx-auto flex flex-col items-center text-center gap-gutter-md">
 <span class="inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant/60 text-light-primary-container font-label text-label-sm shadow-sm uppercase tracking-wider" data-design-text-token="label-sm">
@@ -260,7 +199,7 @@
 <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Hexa AI</span>
 </div>
 <div class="flex flex-wrap items-center gap-gutter-lg">
-<a class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary transition-colors" data-design-text-token="body-sm" href="#chatbot">Chatbot</a>
+<a class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary transition-colors" data-design-text-token="body-sm" href="#sign-in">Workspace</a>
 <a class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary transition-colors" data-design-text-token="body-sm" href="#capabilities">Datasets</a>
 <a class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary transition-colors" data-design-text-token="body-sm" href="#how-it-works">How It Works</a>
 <a class="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary transition-colors" data-design-text-token="body-sm" href="#researchers">Researchers</a>
@@ -268,24 +207,24 @@
 <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Groups below 10 are hidden for privacy.</p>
 </div>
 </footer>
-</div><section id="signin-page" hidden aria-labelledby="signin-title">
+</div><section aria-labelledby="signin-title" hidden="" id="signin-page">
 <a class="signin-brand" href="#">Hexa AI</a>
 <div class="signin-layout">
 <div class="signin-intro"><span class="signin-eyebrow">RESEARCHER WORKSPACE</span>
-<h1>Ask better questions.<br>Discover more in your data.</h1>
+<h1>Ask better questions.<br/>Discover more in your data.</h1>
 <p>Explore patient data with natural language and privacy-protected analytics.</p>
 <div class="signin-note">Grounded in your cleaned clinical dataset.</div></div>
 <div class="signin-card"><h2 id="signin-title">Sign in to Hexa AI</h2>
 <p>Welcome back. Sign in to your research workspace.</p>
 <form id="signin-form">
 <label for="signin-username">Username</label>
-<input id="signin-username" name="username" type="text" required autocomplete="username" placeholder="Enter your username" maxlength="254">
+<input autocomplete="username" id="signin-username" maxlength="254" name="username" placeholder="Enter your username" required="" type="text"/>
 <div class="password-label"><label for="signin-password">Password</label></div>
-<div class="password-input"><input id="signin-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" maxlength="1024"><button type="button" id="toggle-password" aria-label="Show password" aria-pressed="false">Show</button></div>
+<div class="password-input"><input autocomplete="current-password" id="signin-password" maxlength="1024" name="password" placeholder="Enter your password" required="" type="password"/><button aria-label="Show password" aria-pressed="false" id="toggle-password" type="button">Show</button></div>
 <p id="signin-error" role="alert"></p>
 <button id="signin-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
 <div class="signin-divider"><span>or</span></div>
-<button type="button" id="google-signin"><span class="google-letter" aria-hidden="true">G</span>Continue with Google</button>
+<button id="google-signin" type="button"><span aria-hidden="true" class="google-letter">G</span>Continue with Google</button>
 </form><a class="signin-back" href="#">← Back to home</a>
 <p class="signin-privacy">Patient privacy is protected through aggregate results and small-group suppression.</p>
 </div></div></section><div id="desk"><div hidden="" id="studio"><header><div class="wrap bar">
