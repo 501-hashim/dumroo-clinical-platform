@@ -20,7 +20,10 @@ def migrate(conn):
     with conn.transaction():
         conn.execute("SELECT pg_advisory_xact_lock(74918561)")
         conn.execute("CREATE TABLE IF NOT EXISTS schema_versions(version text PRIMARY KEY)")
-        for path in sorted(Path(__file__).with_name("migrations").glob("*.sql")):
+        migrations = Path(__file__).resolve().parents[2] / "database" / "migrations"
+        if not (migrations / "001.sql").is_file():
+            raise FileNotFoundError("Missing database/migrations. Run from a full project checkout.")
+        for path in sorted(migrations.glob("*.sql")):
             if not conn.execute("SELECT 1 FROM schema_versions WHERE version=%s",(path.name,)).fetchone():
                 conn.execute(path.read_text())
                 conn.execute("INSERT INTO schema_versions VALUES (%s)",(path.name,))
