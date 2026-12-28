@@ -20,5 +20,7 @@ reports/
 *.pem
 *.key
 /demo.json
+/coherent.json
+/*-audit.json
 /*-profile.json
 /audit-summary.json

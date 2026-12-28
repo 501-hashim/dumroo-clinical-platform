@@ -56,7 +56,7 @@ flowchart LR
 | **Language Layer** | Ollama (`qwen3:4b`, `num_gpu: 0`) | Classifies masked question stems into bounded statistical intents and verifies explicit reference-group denominators |
 | **Frontend** | React 19, esbuild ([source](frontend/src/chat.jsx)) | Provides **Ask Data** chat (with expandable **Local Ollama** trace), **Explorer** cohort filters, and JSON export |
 
-See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full design rationale and privacy threat model.
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full design rationale and privacy threat model.
 
 ---
 
@@ -95,16 +95,17 @@ dumroo-clinical-platform/
 │   ├── src/chat.jsx          # React 19 chat workspace source
 │   ├── public/               # Prebuilt static bundle served at /
 │   └── package.json
+├── docs/
+│   ├── AI_USAGE.md           # AI assistance log
+│   ├── ARCHITECTURE.md       # Design & privacy limitations
+│   └── DOCKER.md             # Extended Docker guide for judges
 ├── examples/
 │   ├── unseen/               # Bundled 12-patient synthetic fixture
 │   └── make_sample.py        # Synthetic cohort generator
 ├── tests/                    # Unit, planner, auth, disclosure & PostgreSQL tests
 ├── Dockerfile                # Multi-stage build (Node 22 + Python 3.12)
 ├── compose.yaml              # Full stack: db, ollama, model-pull, init, app
-├── .env.example              # Environment configuration template
-├── DOCKER.md                 # Extended Docker guide for judges
-├── ARCHITECTURE.md           # Design & privacy limitations
-└── AI_USAGE.md               # AI assistance log
+└── .env.example              # Environment configuration template
 ```
 
 ---
@@ -166,7 +167,7 @@ Invoke-RestMethod http://127.0.0.1:8000/health
 
 Open **http://127.0.0.1:8000/** and sign in with your configured credentials or `RESEARCH_TOKEN`.
 
-> See [`DOCKER.md`](DOCKER.md) for ingesting additional folders, tailing logs, and resetting volumes. Note: On Linux, custom host `DATA_FOLDER` files must be readable by non-root UID `10001`.
+> See [`docs/DOCKER.md`](docs/DOCKER.md) for ingesting additional folders, tailing logs, and resetting volumes. Note: On Linux, custom host `DATA_FOLDER` files must be readable by non-root UID `10001`.
 
 ---
 
@@ -320,7 +321,7 @@ Database tests create and clean up unique schemas per run; without `TEST_DATABAS
 - **Keep secrets and raw data separated:** Never commit `.env`, clinical CSVs, or steward audit/quality exports. Restrict database and backup access away from researchers.
 - **Pseudonyms remain sensitive:** Rotate and protect `HMAC_KEY` separately; re-identification risk persists with dates and rare combinations.
 - **Conservative disclosure guard:** Small cohorts (`< 10`), complement sides of percentages, and unsafe overlaps against previously released buckets are withheld. A hidden result must never be interpreted as zero.
-- **Not differential privacy:** Repeated means, exports outside the ledger, and cross-family comparisons are out of scope for this demo. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for details.
+- **Not differential privacy:** Repeated means, exports outside the ledger, and cross-family comparisons are out of scope for this demo. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for details.
 
 ---
 
@@ -351,4 +352,4 @@ Database tests create and clean up unique schemas per run; without `TEST_DATABAS
 | [`feature/02-backend`](https://github.com/501-hashim/dumroo-clinical-platform/tree/feature/02-backend) | Ingestion pipeline, FastAPI, local Ollama, and privacy checks |
 | [`feature/03-frontend`](https://github.com/501-hashim/dumroo-clinical-platform/tree/feature/03-frontend) | React research chat and cohort explorer |
 | [`main`](https://github.com/501-hashim/dumroo-clinical-platform/tree/main) | Complete submission including compound queries and Docker Compose |
-| [`DOCKER.md`](DOCKER.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`AI_USAGE.md`](AI_USAGE.md) | Docker guide, architecture/threat model, and AI assistance log |
+| [`docs/DOCKER.md`](docs/DOCKER.md) · [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/AI_USAGE.md`](docs/AI_USAGE.md) | Docker guide, architecture/threat model, and AI assistance log |

@@ -28,6 +28,6 @@ with this session store. Existing research and quality API tokens retain their r
 Google sign-in requires GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
 GOOGLE_REDIRECT_URI and a comma-separated GOOGLE_ALLOWED_EMAILS allowlist.
 Register the exact redirect URI with a Google OAuth web application, for example
-http://127.0.0.1:8001/auth/google/callback for local use. Only verified Google email
+http://127.0.0.1:8000/auth/google/callback for local use. Only verified Google email
 addresses on the researcher allowlist receive access. The button displays a setup
 message until these settings are provided.
