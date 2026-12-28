@@ -1,178 +1,354 @@
-# Dumroo · Clinical research platform
+# Hexa AI · Mini Clinical Data Platform
 
-**Judges: open [feature/03-frontend](https://github.com/501-hashim/dumroo-clinical-platform/tree/feature/03-frontend) for the complete submission.** The branches build on one another. One checkout includes the whole application.
+A privacy-first clinical data ingestion, normalization, and aggregate research platform built for the **Dumroo Clinical Data Hackathon (Problem 3)**.
 
-| Branch | What to review |
-| --- | --- |
-| [feature/01-database](https://github.com/501-hashim/dumroo-clinical-platform/tree/feature/01-database) | PostgreSQL schema and disclosure partitions |
-| [feature/02-backend](https://github.com/501-hashim/dumroo-clinical-platform/tree/feature/02-backend) | Ingestion, FastAPI, local Ollama and privacy checks |
-| [feature/03-frontend](https://github.com/501-hashim/dumroo-clinical-platform/tree/feature/03-frontend) | Complete research chat and cohort explorer |
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Ollama](https://img.shields.io/badge/Ollama-qwen3%3A4b-000000?logo=ollama&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-## Start here
+[Overview](#overview) · [Architecture](#architecture) · [Docker Setup](#option-1-docker-installation-recommended) · [Local Setup](#option-2-local-installation) · [API](#api-reference) · [Validation](#validation-results) · [Privacy](#privacy-security--limitations)
 
-[Backend](backend/) · [Frontend](frontend/) · [Database](database/) · [Docker](DOCKER.md) · [Tests](tests/) · [Synthetic data](examples/unseen/) · [Privacy design](ARCHITECTURE.md) · [AI usage](AI_USAGE.md)
+---
 
-The app loads four clinical CSVs, removes identifying information, then answers aggregate questions from the selected cleaned dataset. Local Ollama interprets the request. PostgreSQL calculates the result. A disclosure check screens every research release.
+## Overview
 
-Clone the complete branch with GitHub access, or download its ZIP and open the extracted project folder. Python 3.12 and PostgreSQL 16 are the tested versions. For chat, start Ollama and install the local model. The prebuilt React app is included.
+The platform ingests four clinical CSV files (`patients`, `conditions`, `medications`, `observations`), removes direct identifiers, normalizes dates, medications, and lab units, and exposes privacy-checked aggregate analytics through a React workspace and FastAPI service.
 
-~~~powershell
-git clone --branch feature/03-frontend https://github.com/501-hashim/dumroo-clinical-platform.git
-cd dumroo-clinical-platform
-ollama pull qwen3:4b
-~~~
+- **Local LLM interpretation, SQL computation:** Local Ollama (`qwen3:4b`, CPU mode) interprets only *masked* intent stems — it never receives patient rows, identifiers, result numbers, or writes SQL.
+- **Database-backed truth:** PostgreSQL 16 executes every aggregate query inside read-only transactions.
+- **Active disclosure control:** Groups under 10 (including empty groups) are suppressed, percentages protect both matching and complement groups, and migration `002` tracks released partitions in a private disclosure ledger to block unsafe overlapping releases.
+- **Mandatory challenge query:** Counts patients aged **≥18** at their first **metformin** prescription date with **Type 2 diabetes** (`SNOMED 44054006`) and a strictly later **HbA1c** (`LOINC 4548-4`) **> 5.7%**.
+  - Full Coherent dataset (`3,539` patients): **`66` qualifying patients**
+  - Bundled synthetic fixture (`examples/unseen`, `12` patients): **`12` qualifying patients**
 
-## Windows setup and demo on a fresh checkout
+> **No private data or credentials are committed.** The repository ships with a small synthetic fixture under [`examples/unseen/`](examples/unseen/).
 
-From the project root in PowerShell, create the Python environment.
+---
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
+## Architecture
+
+```mermaid
+flowchart LR
+    CSV["Raw CSV Folder\n(patients, conditions,\nmedications, observations)"]
+    CLI["Ingestion CLI\n(validate, clean, normalize,\nHMAC pseudonymize, dedup)"]
+    DB[("PostgreSQL 16\nCleaned tables + audit_logs\n+ disclosure ledger (002)")]
+    API["FastAPI Backend\n(auth, planner, SQL queries,\nsuppression guard)"]
+    LLM["Local Ollama\n(qwen3:4b, CPU)\nMasked intent only"]
+    UI["React Research Workspace\n(Ask Data Chat + Explorer)"]
+
+    CSV --> CLI
+    CLI -->|"COPY + ANALYZE\nversioned run"| DB
+    UI <-->|"HTTPS/HTTP loopback\nsession cookie or Bearer"| API
+    API <-->|"read-only aggregates\n+ ledger check"| DB
+    API <-->|"masked stem -> JSON intent"| LLM
 ```
 
-Set POSTGRES_PASSWORD in .env to a fresh hexadecimal secret. Use the same value in DATABASE_URL. Set HMAC_KEY, RESEARCH_TOKEN and QUALITY_TOKEN to three independent secrets. Generate each with `py -c "import secrets; print(secrets.token_hex(32))"`. Keep the HMAC key across runs that require stable pseudonyms.
+### Core Components
+
+| Layer | Technology | Responsibility |
+| :--- | :--- | :--- |
+| **Ingestion & Cleaning** | Python 3.12, Pandas, SQLite temp index | Validates CSV headers, normalizes calendar dates/units/drug ingredients, deduplicates exact tuples across chunks, replaces IDs with keyed HMAC pseudonyms, logs every removal reason |
+| **Database** | PostgreSQL 16 ([migrations](database/migrations/)) | Stores versioned cleaned tables, `audit_logs`, `data_quality_statistics`, and the private release partition ledger (`002.sql`) |
+| **Backend API** | FastAPI, Pydantic, Psycopg 3, Uvicorn | Enforces authentication, runs parameterized read-only aggregate/longitudinal queries, performs suppression and overlap checks, serves the built frontend |
+| **Language Layer** | Ollama (`qwen3:4b`, `num_gpu: 0`) | Classifies masked question stems into bounded statistical intents and verifies explicit reference-group denominators |
+| **Frontend** | React 19, esbuild ([source](frontend/src/chat.jsx)) | Provides **Ask Data** chat (with expandable **Local Ollama** trace), **Explorer** cohort filters, and JSON export |
+
+See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full design rationale and privacy threat model.
+
+---
+
+## Key Features
+
+- **Reusable CLI pipeline:** Point `--data-folder` at any compatible 4-CSV folder; supports canonical filenames and fallback `(2)` variants or explicit `--file table=name.csv` overrides.
+- **Zero silent drops:** Every rejected or normalized row is recorded with a logical CSV row ordinal and reason in `audit_logs` and summarized via the audit CLI.
+- **Natural-language & structured querying:** Ask simple counts, percentages, means, compound filters, threshold follow-ups, first-event longitudinal studies, and paired before/after lab comparisons — or run parameterized criteria directly in **Explorer**.
+- **Transparent local inference:** Expand **Local Ollama** under any interpreted reply to inspect the model name, elapsed latency, generated token count, and FastAPI request reference.
+- **Flexible authentication:** Supports Bearer token (`RESEARCH_TOKEN`), salted `scrypt` username/password sign-in (`RESEARCH_USERNAME` / `RESEARCH_PASSWORD_HASH`), and optional Google OAuth.
+
+---
+
+## Project Structure
+
+```text
+dumroo-clinical-platform/
+├── backend/
+│   ├── clinical_platform/
+│   │   ├── api.py            # FastAPI routes, auth gates, static frontend serving
+│   │   ├── auth.py           # Session cookie login (scrypt) & optional Google OAuth
+│   │   ├── chat.py           # Safe query execution & response formatting
+│   │   ├── clean.py          # Header validation, normalization & unit/date rules
+│   │   ├── cli.py            # profile & ingest CLI entry point
+│   │   ├── db.py             # PostgreSQL connection, migrations & bulk COPY
+│   │   ├── disclosure.py     # Partition overlap guard (migration 002)
+│   │   ├── ollama_chat.py    # Masked-stem local Ollama integration
+│   │   ├── pipeline.py       # Chunked processing & cross-chunk deduplication
+│   │   ├── planner.py        # Longitudinal/first-event & paired lab planner
+│   │   ├── privacy.py        # HMAC pseudonymization & k-anonymity release rule
+│   │   └── audit.py          # Grouped audit summary exporter
+│   └── requirements.txt
+├── database/
+│   └── migrations/           # 001.sql (core schema), 002.sql (disclosure ledger)
+├── frontend/
+│   ├── src/chat.jsx          # React 19 chat workspace source
+│   ├── public/               # Prebuilt static bundle served at /
+│   └── package.json
+├── examples/
+│   ├── unseen/               # Bundled 12-patient synthetic fixture
+│   └── make_sample.py        # Synthetic cohort generator
+├── tests/                    # Unit, planner, auth, disclosure & PostgreSQL tests
+├── Dockerfile                # Multi-stage build (Node 22 + Python 3.12)
+├── compose.yaml              # Full stack: db, ollama, model-pull, init, app
+├── .env.example              # Environment configuration template
+├── DOCKER.md                 # Extended Docker guide for judges
+├── ARCHITECTURE.md           # Design & privacy limitations
+└── AI_USAGE.md               # AI assistance log
+```
+
+---
+
+## Setup & Installation
+
+Both installation methods run the complete platform on **`http://127.0.0.1:8000`**.
+
+### Prerequisites
+
+- **Docker setup:** Docker Desktop / Docker Engine with Compose v2 (~4 GB free disk for images and `qwen3:4b`)
+- **Local setup:** Python **3.12**, PostgreSQL **16**, and [Ollama](https://ollama.com/) with `qwen3:4b` (Node.js 22 only needed if rebuilding the React bundle)
+
+---
+
+### Option 1: Docker Installation (Recommended)
+
+One command starts PostgreSQL 16, Ollama (`qwen3:4b`), automatic idempotent schema migration + ingestion (`init`), and the FastAPI + built React app (`app`).
+
+#### 1. Clone and create `.env`
+
+```powershell
+git clone https://github.com/501-hashim/dumroo-clinical-platform.git
+cd dumroo-clinical-platform
+Copy-Item .env.example .env
+py -c "import secrets; print('POSTGRES_PASSWORD=' + secrets.token_hex(16)); print('HMAC_KEY=' + secrets.token_hex(32)); print('RESEARCH_TOKEN=' + secrets.token_hex(32)); print('QUALITY_TOKEN=' + secrets.token_hex(32))"
+```
+
+Paste the generated hexadecimal values into `.env`. Keep `POSTGRES_PASSWORD` hex-only because Compose embeds it in `DATABASE_URL`.
+
+*(Optional)* Enable username/password sign-in in the UI by adding `RESEARCH_USERNAME` and `RESEARCH_PASSWORD_HASH`:
+
+```powershell
+py -c "import hashlib, secrets; pw='ChangeMeNow!'; s=secrets.token_bytes(16); print(s.hex()+':'+hashlib.scrypt(pw.encode(), salt=s, n=16384, r=8, p=1).hex())"
+```
+
+#### 2. Choose dataset (optional)
+
+- **Default:** Uses the bundled 12-patient synthetic fixture (`./examples/unseen`) as `demo`.
+- **Full Coherent dataset (3,539 patients):** Set these in `.env` before starting:
+
+```dotenv
+DATA_FOLDER=D:/path/to/coherent-clinical-data-csv
+DATASET_NAME=coherent
+```
+
+#### 3. Build and start
+
+```powershell
+docker compose up -d --build
+```
+
+Verify all services and health:
+
+```powershell
+docker compose ps
+Invoke-RestMethod http://127.0.0.1:8000/health
+```
+
+Open **http://127.0.0.1:8000/** and sign in with your configured credentials or `RESEARCH_TOKEN`.
+
+> See [`DOCKER.md`](DOCKER.md) for ingesting additional folders, tailing logs, and resetting volumes. Note: On Linux, custom host `DATA_FOLDER` files must be readable by non-root UID `10001`.
+
+---
+
+### Option 2: Local Installation
+
+The commands below use **Windows PowerShell** (on macOS/Linux, substitute `python3`, `.venv/bin/python`, and `export PYTHONPATH=backend:.`).
+
+#### 1. Clone and install dependencies
+
+```powershell
+git clone https://github.com/501-hashim/dumroo-clinical-platform.git
+cd dumroo-clinical-platform
+
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+#### 2. Configure `.env`
+
+Generate independent secrets and paste them into `.env` (use the same `POSTGRES_PASSWORD` inside `DATABASE_URL`):
+
+```powershell
+py -c "import secrets; print('POSTGRES_PASSWORD=' + secrets.token_hex(16)); print('HMAC_KEY=' + secrets.token_hex(32)); print('RESEARCH_TOKEN=' + secrets.token_hex(32)); print('QUALITY_TOKEN=' + secrets.token_hex(32))"
+```
+
+Keep the same `HMAC_KEY` across runs whenever stable pseudonyms are required.
+
+#### 3. Start PostgreSQL 16 and Ollama
+
+- **PostgreSQL:** Ensure a PostgreSQL 16 server is running at `DATABASE_URL` with a role that can create tables (e.g., `clinical` database).
+- **Ollama:** Start the Ollama app/service and pull the default model:
+
+```powershell
+ollama pull qwen3:4b
+ollama list
+```
+
+#### 4. Profile, ingest, and audit a dataset
 
 ```powershell
 $env:PYTHONPATH = "backend;."
-docker compose up -d --wait
 $py = '.\.venv\Scripts\python.exe'
-& $py -m clinical_platform.cli profile --data-folder examples/unseen --report sample-profile.json
-& $py -m clinical_platform.cli ingest --dataset demo --data-folder examples/unseen --report demo.json
+$data = 'examples/unseen'   # or path to coherent-clinical-data-csv
+
+& $py -m clinical_platform.cli profile --data-folder $data --report sample-profile.json
+& $py -m clinical_platform.cli ingest  --dataset demo --data-folder $data --report demo.json
 & $py -m clinical_platform.audit (Get-Content demo.json -Raw | ConvertFrom-Json).run audit-summary.json
+```
+
+Schema migrations (`001.sql`, `002.sql`) run automatically during `ingest`. To override non-canonical filenames, pass repeatable `--file 'patients=patients(2).csv'` flags.
+
+#### 5. Run the application
+
+```powershell
 & $py -m uvicorn clinical_platform.api:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-An existing PostgreSQL server also works. Configure DATABASE_URL with a role that can create tables in a private database. Schema migrations run on ingest. Repeat with a different input directory and family. The default resolver accepts patients(2).csv and conditions(2).csv when canonical filenames are absent. Override any filename with repeatable options such as `--file 'patients=patients(2).csv'`. Input headers and optional cell rules are defined in backend/clinical_platform/clean.py. A missing required column stops the run before loading.
+Open **http://127.0.0.1:8000/** and sign in with `RESEARCH_TOKEN` (or `RESEARCH_USERNAME`/`RESEARCH_PASSWORD_HASH`). Keep `--workers 1` for local demos so in-memory study plans and session cookies remain consistent.
 
-The included unseen fixture contains independently generated fictional patients. To create a fresh cohort, run `py examples/make_sample.py ./data/new-trial`. Each successful ingestion creates a distinct version.
+#### Rebuilding the frontend (optional)
 
-## Three-minute walkthrough
-
-1. Open [the workspace](http://127.0.0.1:8000/) and sign in with the RESEARCH_TOKEN you configured. Choose the demo version. The example data are fictional.
-2. Ask **How many patients are there?** Expand **Local Ollama** to inspect the inference. Ask **What is the average latest HbA1c?** to see a different calculation and its sources.
-3. Ask **Show me patient names** to verify the privacy refusal. Ask **How many patients had HbA1c above 12%?** to see how an empty or small group is handled with the demo fixture.
-4. Open Explorer, run the metformin study and inspect the filters. Counts depend on the selected dataset. No private clinical dataset or credentials are included.
-
-## API demonstration
-
-With the server running, use a second PowerShell window. Supply the research token from your configuration. Set the shell variables RESEARCH_TOKEN and QUALITY_TOKEN before using the examples.
-
-```powershell
-$base = 'http://127.0.0.1:8000'
-$headers = @{Authorization = "Bearer $env:RESEARCH_TOKEN"}
-Invoke-RestMethod "$base/health"
-Invoke-RestMethod "$base/datasets" -Headers $headers
-$id = (Get-Content demo.json -Raw | ConvertFrom-Json).dataset
-Invoke-RestMethod "$base/datasets/$id/metformin-hba1c" -Headers $headers
-$body = @{diagnosis='44054006'; ingredient='metformin'; min_age=18; lab='4548-4'; unit='%'; operator='gt'; threshold=5.7; timing='after'} | ConvertTo-Json
-Invoke-RestMethod "$base/datasets/$id/research" -Method Post -Headers $headers -ContentType application/json -Body $body
-Invoke-RestMethod "$base/datasets/$id/quality" -Headers @{Authorization="Bearer $env:QUALITY_TOKEN"}
-```
-
-Set the shell token variables before these calls. The Python services independently read .env. The API schema is available at /openapi.json. A released response contains `patients` and `suppressed:false`. A suppressed response is exactly `{"suppressed":true}`. The general endpoint requires all filters shown above. Supported comparisons are gt, ge, eq, lt and le. Supported timings are after, on_or_after, before, on_or_before and any. The mandatory endpoint uses the first metformin calendar date, completed age and a strictly later HbA1c above 5.7%. Diagnosis timing is unrestricted.
-
-## Tests and reports
-
-```powershell
-# Set TEST_DATABASE_URL to a private test database where the role can create schemas.
-& $py -m pytest -q
-```
-
-Database tests create and remove unique test schemas. Without TEST_DATABASE_URL they skip. The unit tests run independently. Quality reports contain exact counts and belong with the data steward. PostgreSQL audit_logs contains per-record reasons with safe logical record numbers. The audit CLI writes a grouped export.
-
-See [architecture and privacy limitations](ARCHITECTURE.md) and the [AI usage log](AI_USAGE.md).
-
-## Recorded validation run
-
-The supplied clinical data produced **66 qualifying patients** in PostgreSQL. An independent CSV calculation agreed. The measured aggregate query took 0.242 seconds locally with refreshed planner statistics. The separate unseen synthetic dataset returned 12 qualifying patients. The current suite includes 48 automated tests covering synthetic ingestion, PostgreSQL, model boundaries and API access. Two dependency deprecation warnings were reported. Docker Compose was supplied for fresh installations. Verification used local PostgreSQL 16.2.
-
-| Table | Source rows | Accepted | Removed |
-| --- | ---: | ---: | ---: |
-| patients | 3,539 | 3,539 | 0 |
-| conditions | 35,874 | 35,874 | 0 |
-| medications | 371,210 | 371,140 | 70 |
-| observations | 1,480,409 | 1,479,160 | 1,249 |
-
-The run removed 1,249 exact duplicate observations and rejected 70 medication records whose stop preceded their start. It retained 226 coded prescriptions with unverified ingredients. These prescriptions do not participate in ingredient filters. The final supplied-data report identifies the run to use for research. An earlier validation version used a temporary key and a narrower local observation vocabulary.
-
-Quality and audit exports are generated locally. Keep steward reports private.
-
-## Research website
-
-With PostgreSQL and Uvicorn running, open http://127.0.0.1:8000/ and enter the RESEARCH_TOKEN value from the local .env. The explorer selects the newest ready coherent version when available. Select a dataset by name and version, edit a criterion and choose Run query. Reset restores the original study. Export result downloads the aggregate result and its filters as JSON. The token, saved cohorts and history live in memory until reload or sign-out. Keep this service on loopback. Multi-user hosting requires individual identities, TLS and controls on overlapping queries.
-
-## Ask data (React and FastAPI)
-
-Open http://127.0.0.1:8000/ and sign in with RESEARCH_TOKEN. Choose the ready dataset in the upper right. Ask data opens first. The conversation stays in this tab and clears on dataset changes, sign-out, reload or New chat. Use Explorer for custom age and timing filters.
-
-Try these questions.
-
-- How many patients are in this dataset?
-- What percentage of patients have type 2 diabetes?
-- How many patients have hypertension and took metformin?
-- How many patients have HbA1c above 5.7%?
-- What about above 7%? (after a threshold question, the UI shows the expanded query)
-- What is the average latest HbA1c among patients with type 2 diabetes?
-- Run the metformin study
-
-POST /datasets/{dataset}/chat accepts a research bearer token and a JSON body containing only a question string up to 400 characters. Complex study drafts use a time-limited server-side review ID. The React client expands simple threshold follow-ups before sending them. The endpoint checks ready status and runs a read-only transaction with a statement timeout. Answers include the method and source tables when released.
-
-The aggregate chat uses local Ollama for interpretation. Unknown clinical terms and unsupported restrictions cannot be turned into database filters. All released statistics come from approved queries.
-
-Counts represent distinct patients. Unless running the Explorer study, filters apply independently at any recorded date. Medication evidence means a mapped prescription. Threshold comparisons check any qualifying observation. Means use the most recent numeric lab per patient with the last input row breaking date ties. Groups under ten are hidden, including empty groups. Percentages also require ten patients outside the matching group. The disclosure ledger also checks overlaps between patient sets released after migration 002. See the limitations below.
-
-The static React bundle is included. To rebuild after editing frontend/src/chat.jsx from the project root in PowerShell, run:
+The prebuilt React bundle is already included in [`frontend/public/`](frontend/public/). After editing [`frontend/src/chat.jsx`](frontend/src/chat.jsx):
 
 ```powershell
 npm.cmd ci --prefix frontend
 npm.cmd run build --prefix frontend
 ```
 
-### Ollama interpretation for natural questions
+---
 
-Run Ollama locally on 127.0.0.1:11434 with qwen3:4b installed. On a fresh machine run `ollama pull qwen3:4b` and start the Ollama desktop application. Use `ollama list` to check the model. Leave PostgreSQL and the FastAPI app running. The model runs on CPU to avoid a CUDA startup failure observed on this workstation. The optional OLLAMA_MODEL setting selects another local model that supports JSON schemas and disabling thinking.
+## Using the Platform
 
-Ask “Among everyone in our cohort, how many were prescribed metformin?” Review the suggested question and click Run this query or edit it. For a proportion try “What share of people in our sample have high blood pressure?” The denominator is the full selected dataset. A condition means a recorded code. Medication filters match a mapped prescription and cannot confirm adherence.
+1. Open **http://127.0.0.1:8000/** and sign in.
+2. Select a ready dataset version (e.g., `coherent v1` or `demo v1`) in the upper-right dropdown.
+3. Try sample questions in **Ask Data**:
+   - `How many patients are in this dataset?` *(expand **Local Ollama** to inspect inference)*
+   - `What percentage of patients have type 2 diabetes?`
+   - `How many patients have hypertension and took metformin?`
+   - `How many patients have HbA1c above 5.7%?` → follow up with `What about above 7%?`
+   - `What is the average latest HbA1c among patients with type 2 diabetes?`
+   - `How many adults first started simvastatin between 2015 and 2020 by year?`
+   - `How many patients had lower HbA1c using the last reading within 90 days before first metformin and the reading closest to 6 months later within 30 days?`
+   - `Show me patient names` *(verifies privacy refusal)*
+   - `Run the metformin study` *(mandatory challenge query)*
+4. Switch to **Explorer** to edit structured study criteria, run queries, and export aggregate JSON results.
 
-Simple aggregate chat questions now require a fresh Ollama call, including repeated questions. The backend checks the language for unsupported qualifiers, masks recognized clinical filters and values, and sends a bounded intent question only to the local loopback API. Ollama chooses the statistical operation. For explicit subgroup percentages, a second local call verifies the reference group against the parsed filters. If the operation conflicts with the wording, the app asks for clarification. PostgreSQL supplies all figures. The model never receives matching patient rows or result numbers and cannot supply SQL. A timeout or an invalid model reply returns an explicit error, without a silent statistical fallback.
+---
 
-Expand **Local Ollama** below an interpreted message to check the model, elapsed time, local request reference and generated token count. The reference is assigned by FastAPI for the successful inference and is not an Ollama server ID. Safety refusals, help, predefined study execution and running an already reviewed plan do not require a fresh model call. A hidden count can indicate an unsafe intersection with earlier releases. Hidden counts cannot be interpreted as zero. Medication evidence is an ever-recorded prescription. Numeric test coverage requires at least one numeric observation in the expected unit. A percentage uses the entire selected dataset unless you explicitly name a reference group and the model and parser both agree.
+## API Reference
 
-Useful verification questions on the same dataset version:
+Interactive OpenAPI schema is served at `http://127.0.0.1:8000/openapi.json`.
 
-- How many distinct patients do we have?
-- How many patients had a numeric HbA1c test?
-- What percentage of patients had an HbA1c test?
-- What is the average latest HbA1c?
-- How many patients had HbA1c above 7%?
-- Among patients with type 2 diabetes, what percentage were prescribed metformin?
-
-Run **ollama ps** in PowerShell to check model residency. To verify a fresh call, expand the Ollama detail under consecutive answers. Repeating the same question should show a new request reference with the same database result as long as the data and release policy are unchanged.
-
-If a model request fails, retry a direct count or use Explorer. An unsupported response means the question cannot be resolved by these queries. It does not establish absence of data. Check the proposed interpretation, particularly the denominator, units and timing. The system cannot validate unrestricted research questions, causation, medical recommendations, or arbitrary time or subgroup filters. Keep identifiers out of questions. Model inference is local, bounded to two simultaneous calls, and time-limited. Only sanitized intent stems are cached.
-
-## Reviewable longitudinal studies
-
-Open Ask data on the loopback server. Select the intended dataset version. Try these in a new chat.
-
-- How many people first started metformin between 2000 and 2020?
-- How many patients were aged 65 or older at their first lisinopril prescription?
-- What was the mean first HbA1c from 1900 through 2025?
-- How many adults first started simvastatin between 2015 and 2020 by year?
-- How many patients had lower HbA1c using the last reading within 90 days before first metformin and the reading closest to 6 months later within 30 days?
-
-For a research plan, read the method, check the date anchor and select **Run this query**. The review runs no clinical aggregate. Only the confirmed plan runs SQL. A first event means the earliest recorded event over the entire selected version. Date and age filters apply after choosing that event. Diagnosis as a secondary filter can occur at any date. Adult means completed age of at least 18. Medication evidence is a mapped prescription. A before/after result is an observed association. It cannot prove a treatment effect.
-
-Use **By year**, **By age band** or ask “What about 2019?” after a released plan. Age bands use completed years in ten-year intervals. Previous filters stay visible for review. You can also ask “What about 65 or older?” to replace the age filter. Each result runs against the same version. Drafts are dataset-bound, expire in 30 minutes, and are held in one server process. Restarting the service clears drafts. Run a single worker for this local demo.
-
-The API accepts question, optional run_id for a reviewed proposal or context_id for follow-ups. Send the proposal title as question when confirming. The client cannot supply SQL or edit the server’s query plan. Study plans accept reviewed ingredient names, supported diagnosis and lab aliases, explicit SNOMED codes and known single-unit LOINC codes. Numeric thresholds for first measurements use the displayed lab unit. Integer calendar years are inclusive. Paired comparisons require a baseline lookback in days, a target month and a tolerance in days. Missing pairs are excluded, with ties and direction shown in the result. The comparison only describes patients with both measurements.
-
-Before starting the API with an existing database, apply migrations once with the virtual environment active.
+| Method | Endpoint | Auth | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/health` | None | Checks database connectivity (`SELECT 1`) |
+| `POST` | `/auth/login` | None | Signs in via `RESEARCH_USERNAME` / `RESEARCH_PASSWORD_HASH` (sets HttpOnly session cookie) |
+| `POST` | `/auth/logout` | Cookie | Clears the active session cookie |
+| `GET` | `/datasets` | Research | Lists ready ingested dataset families and versions |
+| `GET` | `/datasets/{id}/metformin-hba1c` | Research | Runs the mandatory challenge query |
+| `POST` | `/datasets/{id}/research` | Research | Runs a parameterized cohort query (`gt`/`ge`/`eq`/`lt`/`le`; `after`/`on_or_after`/`before`/`on_or_before`/`any`) |
+| `POST` | `/datasets/{id}/chat` | Research | Natural-language aggregate chat (accepts `question` ≤ 400 chars, optional `run_id` / `context_id`) |
+| `GET` | `/datasets/{id}/quality` | Quality | Exact steward quality report (`QUALITY_TOKEN` only) |
 
 ```powershell
-python -c "from clinical_platform.db import connect,migrate; c=connect(); migrate(c); c.close()"
+$base = 'http://127.0.0.1:8000'
+$headers = @{ Authorization = "Bearer $env:RESEARCH_TOKEN" }
+$id = (Invoke-RestMethod "$base/datasets" -Headers $headers)[0].id
+
+Invoke-RestMethod "$base/datasets/$id/metformin-hba1c" -Headers $headers
+$body = @{
+    diagnosis = '44054006'; ingredient = 'metformin'; min_age = 18
+    lab = '4548-4'; unit = '%'; operator = 'gt'; threshold = 5.7; timing = 'after'
+} | ConvertTo-Json
+Invoke-RestMethod "$base/datasets/$id/research" -Method Post -Headers $headers -ContentType application/json -Body $body
 ```
 
-The read-only clinical query uses the cleaned tables. A separate internal write transaction records privacy partitions. Restrict the app database account and keep the internal table and backups inaccessible to researchers. If the guard blocks an analysis, widening the cohort might still produce a blocked result.
+- Released response: `{"suppressed": false, "patients": <count>}`
+- Suppressed response: `{"suppressed": true}`
+
+---
+
+## Validation Results
+
+### Coherent Clinical Dataset (3,539 patients)
+
+| Table | Source Rows | Accepted | Removed | Notes |
+| :--- | ---: | ---: | ---: | :--- |
+| `patients` | 3,539 | 3,539 | 0 | — |
+| `conditions` | 35,874 | 35,874 | 0 | — |
+| `medications` | 371,210 | 371,140 | 70 | 70 reversed start/stop dates; 226 unverified coded prescriptions retained outside ingredient filters |
+| `observations` | 1,480,409 | 1,479,160 | 1,249 | 1,249 exact duplicate rows removed; 12,803 unit normalizations |
+
+- **Mandatory research query result:** **`66` qualifying patients** (independently cross-checked against CSV calculation; measured aggregate query runtime `0.242 s` on PostgreSQL 16.2).
+- **Separate synthetic fixture (`examples/unseen`):** **`12` qualifying patients**.
+
+### Automated Tests
+
+```powershell
+# Optional: set TEST_DATABASE_URL to a private test database to include PostgreSQL tests
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Database tests create and clean up unique schemas per run; without `TEST_DATABASE_URL` they skip cleanly.
+
+---
+
+## Privacy, Security & Limitations
+
+- **Loopback deployment only:** Bind the server to `127.0.0.1` for local demos. Multi-user deployment requires individual identities, TLS, rate limiting, and formal release policies.
+- **Keep secrets and raw data separated:** Never commit `.env`, clinical CSVs, or steward audit/quality exports. Restrict database and backup access away from researchers.
+- **Pseudonyms remain sensitive:** Rotate and protect `HMAC_KEY` separately; re-identification risk persists with dates and rare combinations.
+- **Conservative disclosure guard:** Small cohorts (`< 10`), complement sides of percentages, and unsafe overlaps against previously released buckets are withheld. A hidden result must never be interpreted as zero.
+- **Not differential privacy:** Repeated means, exports outside the ledger, and cross-family comparisons are out of scope for this demo. See [`ARCHITECTURE.md`](ARCHITECTURE.md) for details.
+
+---
+
+## Environment Variables
+
+| Variable | Required | Default | Description |
+| :--- | :---: | :--- | :--- |
+| `DATABASE_URL` | Local | — | PostgreSQL connection string (built automatically in Docker Compose) |
+| `POSTGRES_PASSWORD` | Yes | — | Hex password for the `clinical` PostgreSQL user |
+| `HMAC_KEY` | Yes | — | Hex secret used for stable patient pseudonymization |
+| `RESEARCH_TOKEN` | Recommended | — | Bearer token for research API and UI sign-in |
+| `QUALITY_TOKEN` | Optional | — | Steward-only Bearer token for `/datasets/{id}/quality` |
+| `RESEARCH_USERNAME` | Optional | — | Username for cookie-based UI sign-in |
+| `RESEARCH_PASSWORD_HASH` | Optional | — | Salted scrypt hash (`salt_hex:digest_hex`) for UI sign-in |
+| `OLLAMA_BASE_URL` | Optional | `http://127.0.0.1:11434` | Ollama HTTP endpoint (`http://ollama:11434` in Docker) |
+| `OLLAMA_MODEL` | Optional | `qwen3:4b` | Local Ollama model supporting JSON schemas & `think: false` |
+| `DATA_FOLDER` | Docker | `./examples/unseen` | Host CSV folder mounted read-only into `init` |
+| `DATASET_NAME` | Docker | `demo` | Dataset family name ingested by `init` |
+| `APP_PORT` / `POSTGRES_PORT` | Docker | `8000` / `5432` | Host loopback ports |
+
+---
+
+## Repository History & Documentation
+
+| Branch / Doc | Summary |
+| :--- | :--- |
+| [`feature/01-database`](https://github.com/501-hashim/dumroo-clinical-platform/tree/feature/01-database) | PostgreSQL schema and disclosure partitions |
+| [`feature/02-backend`](https://github.com/501-hashim/dumroo-clinical-platform/tree/feature/02-backend) | Ingestion pipeline, FastAPI, local Ollama, and privacy checks |
+| [`feature/03-frontend`](https://github.com/501-hashim/dumroo-clinical-platform/tree/feature/03-frontend) | React research chat and cohort explorer |
+| [`main`](https://github.com/501-hashim/dumroo-clinical-platform/tree/main) | Complete submission including compound queries and Docker Compose |
+| [`DOCKER.md`](DOCKER.md) · [`ARCHITECTURE.md`](ARCHITECTURE.md) · [`AI_USAGE.md`](AI_USAGE.md) | Docker guide, architecture/threat model, and AI assistance log |
