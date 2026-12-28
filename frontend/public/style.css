@@ -1,5 +1,6 @@
+@scope (#desk) {
 *{box-sizing:border-box}
-:root{font:16px "Segoe UI",Arial,sans-serif;color:#142b40;background:#f5f8fa;--teal:#00796e;--line:#dce5ea}
+:scope{font:16px "Segoe UI",Arial,sans-serif;color:#142b40;background:#f5f8fa;--teal:#00796e;--line:#dce5ea}
 body,h1,h2,p{margin:0}
 .wrap{width:min(1140px,91%);margin:auto}
 header{background:#10293e;color:white}
@@ -72,9 +73,7 @@ input,form select{width:100%;padding:11px;border:1px solid #beced8;border-radius
 
 #library>p{padding:30px;color:#52697b}
 #account{cursor:pointer}
-body:has(dialog[open] #close[hidden]) main{visibility:hidden}
-body:has(dialog[open] #close[hidden]) header{visibility:hidden}
-body:has(dialog[open] #close[hidden]){background:#10293e}
 dialog:has(#close[hidden])::backdrop{background:radial-gradient(ellipse at 70% 100%,#08756f99,transparent 70%)}
 form .brand{color:#10293e;margin-bottom:30px}
 form .brand svg{background:#10293e;padding:4px;border-radius:10px}
+}

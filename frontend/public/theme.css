@@ -1,0 +1,88 @@
+html{scroll-behavior:smooth}
+body{margin:0;background:#f7f8fc}
+[hidden]{display:none!important}
+#folio .material-symbols-outlined,#folio .glass-art span,#folio .persona{font-family:"Material Symbols Outlined";font-weight:400;line-height:1;vertical-align:middle;font-feature-settings:"liga";font-style:normal}
+#folio .glass-art,#folio .persona{display:grid;place-items:center;color:#234be8;background:linear-gradient(140deg,#fff,#dae5ff 70%,#fff);box-shadow:inset 3px 4px 8px white,0 12px 25px #2544b828}
+#folio .glass-art{border-radius:32%;transform:rotate(-9deg);font-size:80px;text-shadow:2px 4px white,4px 6px #93acff}
+#folio .persona{font-size:38px}
+#folio [data-preset-query]{cursor:pointer}
+@scope (#desk){
+ :scope{--teal:#224be4;--line:#dae1f1;font-family:"Instrument Sans",sans-serif;background:linear-gradient(#e8efff,#fafbff)}
+ header{background:#183ac2}
+ h1,h2,.brand{font-family:Faustina,Georgia,serif}
+ button,.picker,input,select{border-radius:24px}
+ dialog,.chatPanel{border-radius:24px;box-shadow:0 18px 60px #1a34851a}
+ dialog::backdrop{background:#17285755;backdrop-filter:blur(6px)}
+ .symbol,.examples button:hover{background:#e8efff;color:var(--teal)}
+}
+#desk dialog .brand{color:#183ac2}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+#signin-page{min-height:100vh;box-sizing:border-box;padding:36px max(6vw,24px);font-family:"Instrument Sans",sans-serif;color:#192447;background:radial-gradient(ellipse at 8% 5%,#ffedbc,transparent 55%),radial-gradient(ellipse at 90% 80%,#dce5ff,transparent 65%),#f8f9ff}
+.signin-brand{font:700 30px Faustina,serif;color:#1748ef;text-decoration:none}
+.signin-layout{max-width:1120px;margin:90px auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:90px}
+.signin-eyebrow{font:12px "Red Hat Mono",monospace;letter-spacing:2px;color:#3256c1}
+.signin-intro h1{font:500 clamp(36px,4vw,58px)/1.12 Faustina,serif;letter-spacing:-1.5px}
+.signin-intro p{font-size:18px;line-height:1.6;color:#58617b;max-width:370px}
+.signin-note{margin-top:32px;font-size:13px;color:#58617b}
+.signin-card{background:#ffffffdc;border:1px solid #dee4f4;border-radius:28px;padding:40px;box-shadow:0 24px 70px #2449a512}
+.signin-card h2{font:500 32px Faustina,serif;margin:0 0 10px}
+.signin-card>p{color:#67718a;font-size:15px;line-height:1.6}
+#signin-form{margin-top:32px}
+#signin-form label{display:block;font-size:14px;font-weight:600;margin-bottom:10px}
+#research-token{box-sizing:border-box;width:100%;padding:15px 18px;border:1px solid #ced7ed;border-radius:12px;font:inherit;background:white}
+#research-token:focus{outline:2px solid #234de8;outline-offset:2px}
+.signin-help{font-size:12px;line-height:1.6;color:#67718a}
+#signin-error{color:#a52838;font-size:14px}
+#signin-submit{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 22px;background:#1248ff;border:0;border-radius:30px;color:white;font:600 15px "Instrument Sans",sans-serif;cursor:pointer;margin:24px 0}
+#signin-submit:disabled{opacity:.6;cursor:wait}
+.signin-back{font-size:14px;color:#3355ba;text-decoration:none}
+.signin-privacy{border-top:1px solid #e1e6f2;padding-top:22px;margin-top:26px}
+@media(max-width:760px){.signin-layout{grid-template-columns:1fr;gap:28px;margin:40px auto}.signin-intro h1{margin:16px 0}.signin-note{display:none}.signin-card{padding:28px}.signin-intro p{font-size:16px}}
+#signin-username,#signin-password{box-sizing:border-box;width:100%;padding:15px 18px;border:1px solid #ced7ed;border-radius:12px;font:inherit;background:#fff;color:#192447}
+#signin-username:focus,#signin-password:focus{outline:2px solid #234de8;outline-offset:2px}
+.password-label{margin-top:22px}
+.password-input{position:relative}
+#signin-password{padding-right:70px}
+#toggle-password{position:absolute;right:10px;top:10px;background:transparent;border:0;color:#3355ba;padding:7px;cursor:pointer;font:500 13px "Instrument Sans",sans-serif}
+.signin-divider{display:flex;align-items:center;gap:16px;color:#7c859a;font-size:13px;margin:22px 0}
+.signin-divider::before,.signin-divider::after{content:"";height:1px;background:#dee4f0;flex:1}
+#google-signin{display:flex;justify-content:center;align-items:center;gap:12px;width:100%;padding:14px 18px;border:1px solid #d6ddea;border-radius:30px;background:white;font:600 15px "Instrument Sans",sans-serif;color:#29344c;cursor:pointer;margin-bottom:26px}
+#google-signin:hover{background:#f5f7fc}
+.google-letter{font:bold 21px Arial,sans-serif;color:#4285f4}
+#signin-submit:hover{background:#0639da}
+
+#studio{min-height:100vh}
+#folio .research-overview{font-family:"Instrument Sans",sans-serif;color:#192447;max-width:1160px;margin:32px auto 24px;padding:38px 28px 12px}
+#folio .overview-heading{text-align:center;max-width:670px;margin:0 auto 40px}
+#folio .overview-eyebrow{font:11px "Red Hat Mono",monospace;letter-spacing:1.5px;color:#3455b9}
+#folio .overview-heading h2{font:500 clamp(32px,3.5vw,48px)/1.16 Faustina,serif;margin:16px 0;letter-spacing:-1px}
+#folio .overview-heading em{font-style:normal;color:#1548ed}
+#folio .overview-heading>p{color:#65708b;font-size:16px;line-height:1.7}
+#folio .overview-map{background:#ffffffc9;border:1px solid #d9dff0;border-radius:28px;box-shadow:0 20px 60px #273e8210;padding:34px}
+#folio .overview-center{display:flex;align-items:center;justify-content:center;gap:16px;max-width:390px;margin:auto;padding:20px;border:1px solid #bacbff;border-radius:18px;background:#eef2ff}
+#folio .overview-center>.material-symbols-outlined{font-size:40px;color:#1748ef}
+#folio .overview-center strong{display:block;font-size:18px}
+#folio .overview-center div>span{display:block;font-size:12px;color:#67728b;margin-top:5px}
+#folio .overview-sources{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding-top:36px;position:relative}
+#folio .overview-sources::before{content:"";position:absolute;top:0;left:50%;height:36px;width:1px;background:#bacbff}
+#folio .overview-source{font:inherit;cursor:pointer;text-align:left;border:1px solid #e1e5f0;border-radius:18px;background:#fff;padding:22px;transition:background .2s,border-color .2s,transform .2s}
+#folio .overview-source:hover{transform:translateY(-3px);border-color:#a8bbfc}
+#folio .overview-source[aria-pressed="true"]{background:#1748ef;border-color:#1748ef;color:#fff;box-shadow:0 8px 24px #1748ef22}
+#folio .overview-source>.material-symbols-outlined{display:block;font-size:30px;margin-bottom:20px}
+#folio .overview-source strong{display:block;font-size:16px;margin-bottom:8px}
+#folio .overview-source>span:last-child{font-size:12px;opacity:.75}
+#folio .overview-source:focus-visible{outline:2px solid #1748ef;outline-offset:4px}
+#folio .overview-detail{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:26px;padding:26px;background:#f5f7fe;border-radius:18px;min-height:160px}
+#folio .overview-detail h3{font:500 26px Faustina,serif;margin:10px 0}
+#folio .overview-detail p{font-size:14px;line-height:1.7;color:#65708b;max-width:690px}
+#folio .overview-detail-icon{font-size:64px;color:#b3c3fa}
+#folio .overview-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-top:26px;font-size:12px}
+#folio .overview-bottom p{display:flex;align-items:center;gap:8px;color:#67728b}
+#folio .overview-bottom p>span{font-size:18px}
+#folio .overview-bottom a{color:#1748ef;font-weight:600;white-space:nowrap}
+@media(max-width:700px){#folio .research-overview{padding:24px 18px}#folio .overview-map{padding:20px}#folio .overview-sources{grid-template-columns:repeat(2,1fr);gap:10px}#folio .overview-source{padding:16px}#folio .overview-source>span:last-child{font-size:11px}#folio .overview-detail{padding:20px;min-height:220px}#folio .overview-detail-icon{display:none}#folio .overview-bottom{align-items:flex-start;flex-direction:column}#folio .overview-center{padding:16px}}
+#folio>header>div{max-width:none;width:100%;box-sizing:border-box;margin:0;padding-inline:clamp(16px,2vw,32px);display:grid;grid-template-columns:1fr auto 1fr}
+#folio>header>div>a{justify-self:start}
+#folio>header>div>nav{justify-self:center}
+#folio>header>div>div:last-child{grid-column:3;justify-self:end}
+@media(max-width:1000px){#folio>header>div>nav{display:none}}

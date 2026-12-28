@@ -15,3 +15,19 @@ python -m uvicorn clinical_platform.api:app --host 127.0.0.1 --port 8000 --no-ac
 - [Disclosure checks](clinical_platform/disclosure.py) screen a proposed release against earlier answers. Patient records stay on the server.
 
 Use the project-level tests directory for the full suite.
+
+## Researcher sign-in
+
+Hexa AI supports one configured researcher account through RESEARCH_USERNAME and
+RESEARCH_PASSWORD_HASH in the private .env file. The hash format is salt_hex:digest_hex,
+using hashlib.scrypt with n=16384, r=8, p=1 and a random 16-byte salt.
+The browser receives an HttpOnly, SameSite=Lax session cookie for eight hours.
+Sessions are stored in the API process and expire on restart. Run one API worker
+with this session store. Existing research and quality API tokens retain their roles.
+
+Google sign-in requires GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
+GOOGLE_REDIRECT_URI and a comma-separated GOOGLE_ALLOWED_EMAILS allowlist.
+Register the exact redirect URI with a Google OAuth web application, for example
+http://127.0.0.1:8001/auth/google/callback for local use. Only verified Google email
+addresses on the researcher allowlist receive access. The button displays a setup
+message until these settings are provided.

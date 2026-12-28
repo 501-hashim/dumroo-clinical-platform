@@ -64,7 +64,7 @@ function invalidate(state='Ready',label='Run query to see results'){
 async function request(path,body){
  const response=await fetch(path,{headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
   method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error'})
- if(!response.ok)throw new Error(({403:'Check your research token and try again.',422:'Check your clinical codes, units and numeric inputs.',404:'This dataset is unavailable.'})[response.status]||'Service unavailable. Check the database and try again.')
+ if(!response.ok)throw new Error(({403:'Please sign in to access this dataset.',422:'Check your clinical codes, units and numeric inputs.',404:'This dataset is unavailable.'})[response.status]||'Unable to connect. Please try again.')
  return response.json()
 }
 function showError(e){
@@ -95,8 +95,8 @@ function promptForm(title,action,submit,locked=false){
  $('submit').textContent=action
  $('fields').replaceChildren()
  $('error').textContent=''
- $('close').hidden=locked
- $('modal').oncancel=e=>{if(locked)e.preventDefault()}
+ $('close').hidden=false
+
  $('form').onsubmit=async e=>{
   e.preventDefault()
   $('submit').disabled=true
@@ -119,23 +119,85 @@ function field(name,label,value,options,attrs={}){
  return input
 }
 function login(){
- promptForm('Researcher sign-in','Open workspace',async data=>{
-  key=data.token.trim()
+ location.hash='sign-in'
+ showSignIn()
+}
+function showSignIn(){
+ const signingIn=['#sign-in','#google-error','#auth-success'].includes(location.hash)
+ $('signin-page').hidden=!signingIn
+ $('folio').hidden=signingIn || !$('studio').hidden
+ if(signingIn){
+  window.scrollTo(0,0)
+  $('signin-username').focus()
+ }
+}
+window.addEventListener('hashchange',showSignIn)
+$('signin-form').onsubmit=async event=>{
+ event.preventDefault()
+ $('signin-submit').disabled=true
+ $('signin-error').textContent=''
+ try{
+  const response=await fetch('/auth/login',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({username:$('signin-username').value.trim(),password:$('signin-password').value})
+  })
+  const data=await response.json()
+  if(!response.ok)throw new Error(data.detail || 'Unable to sign in. Please try again.')
+  await openWorkspace()
+ }catch(err){
+  $('signin-error').textContent=err.message
+ }finally{
+  $('signin-submit').disabled=false
+ }
+}
+async function openWorkspace(){
   const datasets=await request('/datasets')
-  if(!datasets.length)throw new Error('No processed datasets are available. Ingest a dataset first.')
+  if(!datasets.length)throw new Error('No patient records are available. Contact your administrator.')
   $('dataset').replaceChildren()
+  const imports=new Map()
   for(const d of datasets.reverse()){
-   $('dataset').add(new Option(d.family+' · v'+d.version,d.id))
+   const name=d.family==='coherent'?'Patient records':d.family.replace(/[_-]+/g,' ').replace(/\b\w/g,letter=>letter.toUpperCase())
+   const previous=imports.get(d.family)||0
+   imports.set(d.family,previous+1)
+   const label=previous?name+' — previous import '+previous:name
+   $('dataset').add(new Option(label,d.id))
   }
   const current=datasets.find(d=>d.family==='coherent')||datasets[0]
   $('dataset').value=current.id
+  $('signin-password').value=''
+  $('signin-page').hidden=true
+  $('folio').hidden=true
+  $('studio').hidden=false
+  window.history.replaceState(null,'',location.pathname+location.search)
+  window.scrollTo(0,0)
   navigate('chat')
   mountChat()
   render()
- },true)
- $('fields').append(node('p','Use your research access token to query aggregate clinical data.'))
- field('token','Research token','',null,{type:'password',placeholder:'Paste your research token',autocomplete:'off'}).focus()
 }
+$('toggle-password').onclick=()=>{
+ const visible=$('signin-password').type==='password'
+ $('signin-password').type=visible?'text':'password'
+ $('toggle-password').textContent=visible?'Hide':'Show'
+ $('toggle-password').setAttribute('aria-label',visible?'Hide password':'Show password')
+ $('toggle-password').setAttribute('aria-pressed',String(visible))
+}
+$('google-signin').onclick=async()=>{
+ $('signin-error').textContent=''
+ try{
+  const response=await fetch('/auth/providers',{cache:'no-store'})
+  if(!response.ok)throw new Error('Unable to connect. Please try again.')
+  const providers=await response.json()
+  if(!providers.google)throw new Error('Google sign-in requires administrator setup. Please use your username and password.')
+  location.assign('/auth/google')
+ }catch(err){$('signin-error').textContent=err.message}
+}
+if(location.hash==='#google-error'){
+ $('signin-error').textContent='Google sign-in was unsuccessful. Please use an authorized research account or sign in with your username.'
+}
+if(location.hash==='#auth-success'){
+ openWorkspace().catch(err=>{$('signin-error').textContent=err.message;location.hash='sign-in'})
+}
+showSignIn()
 function edit(index,title){
  promptForm('Edit '+title.toLowerCase(),'Apply changes',values=>{
   if(values.min_age!==undefined)values.min_age=Number(values.min_age)
@@ -211,7 +273,14 @@ $('download').onclick=()=>{
 }
 $('account').title='Sign out'
 $('account').setAttribute('aria-label','Sign out')
-$('account').onclick=()=>location.reload()
+$('account').onclick=async()=>{
+ try{
+  const response=await fetch('/auth/logout',{method:'POST'})
+  if(!response.ok)throw new Error('Unable to sign out. Please try again.')
+  location.assign('/#sign-in')
+  location.reload()
+ }catch(err){showError(err)}
+}
 $('dataset').onchange=()=>{invalidate();if(tab==='explore')run();else if(tab==='chat')mountChat()}
 $('run').onclick=run
 $('reset').onclick=()=>{filters={...defaults};render();run()}
@@ -240,4 +309,34 @@ function wave(){
 new ResizeObserver(wave).observe($('wave'))
 render()
 invalidate()
-login()
+$('signIn').onclick=login
+for(const preset of document.querySelectorAll('[data-preset-query]')){
+ preset.onclick=()=>{
+  window.draftQuery=preset.dataset.presetQuery
+  login()
+ }
+}
+for(const example of document.querySelectorAll('article[data-preset-query]')){
+ example.tabIndex=0
+ example.onkeydown=event=>{
+  if(event.key==='Enter'||event.key===' '){
+   event.preventDefault()
+   example.click()
+  }
+ }
+}
+const sourceDetails={
+ patients:['PATIENTS','Start with the population.','Count distinct patients and define age-based groups. Repeated visits and records can be linked to the same patient.'],
+ conditions:['DIAGNOSES','Define your research cohort.','Explore recorded conditions and identify groups of patients with a matching diagnosis. Link these groups to prescriptions and lab measurements.'],
+ medications:['MEDICATIONS','Put treatment in context.','Explore recorded prescriptions and when treatment began. Use medication timing to define groups for research.'],
+ observations:['LAB RESULTS','Follow the measurements.','Explore numeric lab results with their units and dates. Ask about thresholds, latest readings and changes over time.']
+}
+for(const source of document.querySelectorAll('[data-source]')){
+ source.onclick=()=>{
+  document.querySelectorAll('[data-source]').forEach(button=>button.setAttribute('aria-pressed',String(button===source)))
+  const detail=sourceDetails[source.dataset.source]
+  $('source-label').textContent=detail[0]
+  $('source-title').textContent=detail[1]
+  $('source-description').textContent=detail[2]
+ }
+}
